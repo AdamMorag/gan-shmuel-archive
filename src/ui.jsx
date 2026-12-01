@@ -19,7 +19,7 @@ export function Hl({ text, q }) {
 export function ItemCard({ item, colName, q, admin, onClick }) {
   const n = filesOf(item).length;
   return (
-    <Paper component="article" withBorder radius="lg" className="hoverlift" tabIndex={0} bg="#fbf6e8" style={{ overflow: 'hidden' }}
+    <Paper component="article" withBorder radius="lg" className="hoverlift" tabIndex={0} bg="#fffdf8" style={{ overflow: 'hidden' }}
       onClick={onClick} onKeyDown={(e) => e.key === 'Enter' && onClick()}>
       <Box pos="relative">
         <Scene item={item} style={{ aspectRatio: '4/3' }} />
@@ -65,3 +65,17 @@ export function PageHeader({ title, description, actions }) {
 
 // BackLink: used only on focused flows (item page, add item, create collection). Top-level sections are reached from the header.
 export const BackLink = ({ label, onClick }) => <Button variant="subtle" size="md" mb="sm" ms={-12} onClick={onClick}>‹ {label}</Button>;
+
+// ---- Pills: only two kinds, so a pill never has an ambiguous look ----
+// ToggleChip: an on/off filter. Off = outlined; on = solid green with a check mark.
+export function ToggleChip({ on, onClick, children }) {
+  return (
+    <UnstyledButton onClick={onClick} aria-pressed={on} className="togglechip" data-on={on}>
+      {on && <span aria-hidden="true">✓</span>}{children}
+    </UnstyledButton>
+  );
+}
+// TagLink: a label that navigates somewhere. Never "selected"; hover underlines it.
+export function TagLink({ onClick, dark, children }) {
+  return <UnstyledButton onClick={onClick} className={'taglink' + (dark ? ' dark' : '')}>{children}</UnstyledButton>;
+}

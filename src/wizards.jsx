@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ActionIcon, Badge, Box, Button, Chip, Container, Group, Paper, Progress, Radio, SegmentedControl, Select, SimpleGrid, Stack, Stepper, Text, TextInput, Title, UnstyledButton } from '@mantine/core';
+import { ActionIcon, Badge, Box, Button, Container, Group, Paper, Progress, Radio, SegmentedControl, Select, SimpleGrid, Stack, Stepper, Text, TextInput, Title, UnstyledButton } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { go } from './router';
 import { useStore } from './store';
 import { SAMP, TPL, TYPES, filesOf, fv } from './data';
-import { BackLink, Page, Scene } from './ui';
+import { BackLink, Page, Scene, ToggleChip } from './ui';
 
 const toast = (message) => notifications.show({ message, color: 'brand' });
 const STAGES = ['מעלה את הקובץ', 'קורא את הטקסט', 'מזהה תאריך, אנשים ומקומות', 'מציע תוויות ושדות', 'בודק כפילויות'];
@@ -12,7 +12,7 @@ const stepperStyles = { stepLabel: { fontSize: 14, fontWeight: 700 }, step: { fl
 
 function Choice({ on, title, text, onClick }) {
   return (
-    <UnstyledButton onClick={onClick} role="radio" aria-checked={on} p="lg" style={{ border: `2px solid ${on ? '#1f5130' : '#dfd2b0'}`, borderRadius: 16, background: on ? '#dfeadb' : '#fbf6e8', textAlign: 'start' }}>
+    <UnstyledButton onClick={onClick} role="radio" aria-checked={on} p="lg" style={{ border: `2px solid ${on ? '#24513d' : '#d9d1bf'}`, borderRadius: 16, background: on ? '#e6eee5' : '#fffdf8', textAlign: 'start' }}>
       <Text fw={700} size="lg">{title}</Text><Text size="sm" c="dimmed">{text}</Text>
     </UnstyledButton>
   );
@@ -33,14 +33,14 @@ export function AddItem({ id }) {
   const done = p.length > 0 && p.every((x) => x >= 100);
 
   const load = () => {
-    let list = samples.map((s, j) => ({ ...JSON.parse(JSON.stringify(s)), files: [s.n], id: 900 + j, col: id, st: 'draft' }));
+    let list = samples.map((s, j) => ({ ...JSON.parse(JSON.stringify(s)), files: [s.n], id: 900 + j, col: id, st: 'draft', opts: [...new Set([...(s.labs || []), ...(s.sug || [])])] }));
     if (group === 'one' && list.length > 1) { const b = list[0]; b.files = list.map((x) => x.n); list = [b]; }
     setFs(list); setP(list.map((_, j) => -j * 30)); setI(0); setStep(1);
   };
   const cur = fs[i];
   const upd = (patch) => setFs((l) => l.map((x, j) => (j === i ? { ...x, ...patch, f: patch.f ? { ...x.f, ...patch.f } : x.f } : x)));
   const next = (save) => {
-    if (save) { const { sug, un, n, ...clean } = cur; addItems([clean]); }
+    if (save) { const { sug, un, n, opts, ...clean } = cur; addItems([clean]); }
     if (i < fs.length - 1) { setI(i + 1); window.scrollTo(0, 0); }
     else { toast('✓ הפריטים נוספו לאוסף'); go('/admin/collection/' + id); }
   };
@@ -59,7 +59,7 @@ export function AddItem({ id }) {
             <Choice on={group === 'each'} onClick={() => setGroup('each')} title="כל קובץ הוא פריט נפרד" text="למשל: סריקה של כמה תצלומים שונים" />
             <Choice on={group === 'one'} onClick={() => setGroup('one')} title="כל הקבצים הם פריט אחד" text="למשל: שני צדדים של תצלום, או עמודים של מסמך" />
           </SimpleGrid>
-          <UnstyledButton onClick={load} ta="center" p={40} style={{ border: '3px dashed #e8751a', borderRadius: 18, background: '#fdebd9' }}>
+          <UnstyledButton onClick={load} ta="center" p={40} style={{ border: '3px dashed #bd6029', borderRadius: 18, background: '#f8e6d3' }}>
             <Text fw={700} size="xl">טעינת קובצי הדגמה</Text><Text c="sun.8">בלחיצה ייטענו {samples.length} קבצים לדוגמה</Text>
           </UnstyledButton>
         </Stack>
@@ -69,7 +69,7 @@ export function AddItem({ id }) {
           <Title order={2}>{done ? 'הקריאה הסתיימה' : 'המערכת קוראת את החומר…'}</Title>
           <Text c="dimmed" size="lg">{done ? 'עכשיו עוברים על הפריט.' : 'אפשר להמתין, זה לוקח כמה שניות.'}</Text>
           {fs.map((f, j) => (
-            <Paper key={j} withBorder p="sm" radius="lg" bg="#fbf6e8"><Group wrap="nowrap">
+            <Paper key={j} withBorder p="sm" radius="lg" bg="#fffdf8"><Group wrap="nowrap">
               <Scene item={f} style={{ width: 84, aspectRatio: '4/3', borderRadius: 8, flex: 'none' }} />
               <Box style={{ flex: 1, minWidth: 0 }}>
                 <Text fw={700} truncate>{filesOf(f).length > 1 ? `${filesOf(f).length} קבצים · ` : ''}{filesOf(f)[0]}</Text>
@@ -83,7 +83,7 @@ export function AddItem({ id }) {
         const un = cur.un || [], tot = 2 + col.fields.length;
         const filled = (cur.t ? 1 : 0) + (cur.y ? 1 : 0) + col.fields.filter((f) => fv(cur, f.k) !== '').length;
         const lab = (text, key) => <Group justify="space-between" w="100%"><span>{text}</span><Badge color={un.includes(key) ? 'sun' : 'brand'} variant="light">{un.includes(key) ? 'כדאי לבדוק' : '✓ הוצע אוטומטית'}</Badge></Group>;
-        const allLabs = [...new Set([...cur.labs, ...(cur.sug || [])])];
+        const allLabs = cur.opts || [];
         return (
           <Stack gap="md">
             <Box><Title order={2}>{fs.length > 1 ? `פריט ${i + 1} מתוך ${fs.length}` : 'בדיקת הפריט'}</Title><Text c="dimmed" size="lg">בדקו את הפרטים לפני השמירה.</Text></Box>
@@ -91,16 +91,16 @@ export function AddItem({ id }) {
             <SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl">
               <Stack gap="sm">
                 <Scene item={cur} style={{ aspectRatio: '4/3', borderRadius: 14 }} />
-                {filesOf(cur).length > 1 && <Paper withBorder p="sm" radius="md" bg="#fbf6e8"><Text fw={700} size="sm">{filesOf(cur).length} קבצים בפריט</Text><Group gap={6} mt={4} dir="ltr">{filesOf(cur).map((x) => <Badge key={x} variant="default" tt="none">{x}</Badge>)}</Group></Paper>}
-                {cur.ocr && <Paper withBorder p="md" radius="md" bg="#fbf6e8" style={{ borderInlineStartWidth: 4, borderInlineStartColor: '#e8751a' }}><Text size="sm" c="dimmed">הטקסט שנקרא מהחומר</Text><Text>{cur.ocr}</Text></Paper>}
+                {filesOf(cur).length > 1 && <Paper withBorder p="sm" radius="md" bg="#fffdf8"><Text fw={700} size="sm">{filesOf(cur).length} קבצים בפריט</Text><Group gap={6} mt={4} dir="ltr">{filesOf(cur).map((x) => <Badge key={x} variant="default" tt="none">{x}</Badge>)}</Group></Paper>}
+                {cur.ocr && <Paper withBorder p="md" radius="md" bg="#fffdf8" style={{ borderInlineStartWidth: 4, borderInlineStartColor: '#bd6029' }}><Text size="sm" c="dimmed">הטקסט שנקרא מהחומר</Text><Text>{cur.ocr}</Text></Paper>}
               </Stack>
               <Stack gap="sm">
                 <TextInput label={lab('כותרת', 't')} value={cur.t} onChange={(e) => upd({ t: e.currentTarget.value })} styles={{ label: { width: '100%' } }} />
                 <TextInput label={lab('שנה', 'y')} inputMode="numeric" value={cur.y} onChange={(e) => upd({ y: e.currentTarget.value })} styles={{ label: { width: '100%' } }} />
                 {col.fields.map((f) => <TextInput key={f.k} label={lab(f.label, f.k)} value={fv(cur, f.k)} onChange={(e) => upd({ f: { [f.k]: e.currentTarget.value } })} styles={{ label: { width: '100%' } }} />)}
-                <Box><Text fw={500} mb={6}>תוויות</Text><Group gap="xs">{allLabs.map((l) => <Chip key={l} size="md" checked={cur.labs.includes(l)} onChange={() => upd({ labs: cur.labs.includes(l) ? cur.labs.filter((x) => x !== l) : [...cur.labs, l] })}>{l}</Chip>)}</Group>
+                <Box><Text fw={500}>תוויות</Text><Text size="sm" c="dimmed" mb={8}>לחצו על תווית כדי להוסיף אותה (ירוק ✓) או להסיר אותה (ריק).</Text><Group gap="xs">{allLabs.map((l) => <ToggleChip key={l} on={cur.labs.includes(l)} onClick={() => upd({ labs: cur.labs.includes(l) ? cur.labs.filter((x) => x !== l) : [...cur.labs, l] })}>{l}</ToggleChip>)}</Group>
                   <TextInput mt="xs" aria-label="הוספת תווית" placeholder="הוספת תווית אחרת ולחיצה על Enter" value={extra} onChange={(e) => setExtra(e.currentTarget.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter' && extra.trim()) { e.preventDefault(); upd({ labs: [...cur.labs, extra.trim()] }); setExtra(''); } }} /></Box>
+                    onKeyDown={(e) => { const v = extra.trim(); if (e.key === 'Enter' && v) { e.preventDefault(); upd({ labs: cur.labs.includes(v) ? cur.labs : [...cur.labs, v], opts: allLabs.includes(v) ? allLabs : [...allLabs, v] }); setExtra(''); } }} /></Box>
                 <Box><Text fw={500} mb={6}>מה לעשות עם הפריט?</Text>
                   <SegmentedControl fullWidth size="md" value={cur.st} onChange={(v) => upd({ st: v })} data={[{ value: 'pub', label: 'לפרסם באתר' }, { value: 'draft', label: 'לשמור כטיוטה' }]} /></Box>
               </Stack>

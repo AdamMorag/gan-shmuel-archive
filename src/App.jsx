@@ -9,10 +9,10 @@ import { AddItem, NewCollection } from './wizards';
 // One header on every screen. Sections live here (and only here); guests see just the brand and login.
 function Header({ nav, children }) {
   const tabs = nav.map((t) => (
-    <Button key={t.to} size="sm" variant={t.on ? 'white' : 'subtle'} color={t.on ? 'brand' : 'white'} c={t.on ? 'brand.8' : 'white'} aria-current={t.on ? 'page' : undefined} onClick={() => go(t.to)}>{t.label}</Button>
+    <Button key={t.to} size="sm" variant={t.on ? 'white' : 'subtle'} color={t.on ? 'brand' : 'white'} c={t.on ? 'brand.9' : 'white'} aria-current={t.on ? 'page' : undefined} onClick={() => go(t.to)}>{t.label}</Button>
   ));
   return (
-    <Box bg="brand.8" c="white" style={{ position: 'sticky', top: 0, zIndex: 50 }}>
+    <Box bg="brand.9" c="white" style={{ position: 'sticky', top: 0, zIndex: 50 }}>
       <Container size="lg" py={10}>
         <Group justify="space-between" gap="sm" wrap="nowrap">
           <Group gap="lg" wrap="nowrap">

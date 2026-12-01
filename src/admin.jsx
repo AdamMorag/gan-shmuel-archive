@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Affix, Badge, Box, Button, Checkbox, Chip, CloseButton, Collapse, Container, Group, Modal, Paper, SegmentedControl, Select, SimpleGrid, Stack, Table, Text, TextInput, Title, UnstyledButton } from '@mantine/core';
+import { Affix, Badge, Box, Button, Checkbox, CloseButton, Collapse, Container, Group, Modal, Paper, SegmentedControl, Select, SimpleGrid, Stack, Table, TagsInput, Text, TextInput, Title, UnstyledButton } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import { useMediaQuery } from '@mantine/hooks';
@@ -7,7 +7,7 @@ import { go } from './router';
 import { cv, flagsOf, useStore } from './store';
 import { filesOf, fv, TYPES } from './data';
 import { hay, words } from './search';
-import { Scene, ItemCard, Page, PageHeader } from './ui';
+import { Scene, ItemCard, Page, PageHeader, ToggleChip } from './ui';
 import { useDisclosure } from '@mantine/hooks';
 
 const toast = (message) => notifications.show({ message, color: 'brand' });
@@ -24,7 +24,7 @@ export function AdminCollections() {
           const all = items.filter((i) => i.col === c.id && i.st !== 'trash');
           const dr = all.filter((i) => i.st === 'draft').length, ck = all.filter((i) => flagsOf(i).length).length;
           return (
-            <UnstyledButton key={c.id} onClick={() => go('/admin/collection/' + c.id)} className="hoverlift" style={{ borderRadius: 18, overflow: 'hidden', border: '1px solid #dfd2b0', background: '#fbf6e8' }}>
+            <UnstyledButton key={c.id} onClick={() => go('/admin/collection/' + c.id)} className="hoverlift" style={{ borderRadius: 18, overflow: 'hidden', border: '1px solid #d9d1bf', background: '#fffdf8' }}>
               <Group wrap="nowrap" gap={0} align="stretch">
                 <Stack gap={4} p="lg" style={{ flex: 1, minWidth: 0 }}>
                   <Text fw={700} size="xl">{c.name}</Text>
@@ -66,11 +66,6 @@ export function AdminCollection({ id }) {
   const selIds = rows.filter((i) => sel[i.id]).map((i) => i.id);
   const label = (k) => cols.find((c) => c.k === k)?.label;
   const toggleSort = (k) => setSort((s) => (s.k === k ? { k, dir: -s.dir } : { k, dir: 1 }));
-  const commit = (i, k, v) => {
-    if (String(cv(i, k)) === v) return;
-    if (k === 't') updateItem(i.id, { t: v }); else if (k === 'y') updateItem(i.id, { y: +v || i.y }); else updateItem(i.id, { f: { [k]: v } });
-    toast('✓ נשמר');
-  };
   const exportCsv = () => {
     const lines = [cols.map((c) => c.label), ...rows.map((i) => cols.map((c) => cv(i, c.k)))].map((r) => r.map((x) => '"' + String(x).replace(/"/g, '""') + '"').join(',')).join('\n');
     const a = document.createElement('a');
@@ -88,14 +83,14 @@ export function AdminCollection({ id }) {
       <PageHeader title={col.name} description={`${col.desc}. שדות האוסף: ${col.fields.map((f) => f.label).join(', ')}.`}
         actions={<><Button onClick={() => go(`/admin/collection/${id}/add`)}>＋ הוספת פריט</Button><Button variant="default" onClick={() => setFieldsOpen(true)}>שדות האוסף</Button><Button variant="default" onClick={exportCsv}>ייצוא CSV</Button></>} />
 
-      <Paper withBorder radius="lg" p="md" mb="lg" bg="#fbf6e8">
+      <Paper withBorder radius="lg" p="md" mb="lg" bg="#fffdf8">
         <Group justify="space-between" gap="md" mb="md">
           <TextInput aria-label="חיפוש בתוך האוסף" placeholder="חיפוש בתוך האוסף: שם, שנה או פרט" value={query} onChange={(e) => setQuery(e.currentTarget.value)} style={{ flex: '1 1 260px' }} />
           <SegmentedControl size="md" value={view} onChange={setView} data={[{ value: 'tab', label: 'טבלה' }, { value: 'gal', label: 'תמונות' }]} />
         </Group>
         <Group gap="xs" role="group" aria-label="סינון פריטים">
           {[['all', 'הכול'], ['pub', 'מוצגים באתר'], ['draft', 'טיוטות'], ['check', 'דורשים בדיקה']].map(([k, l]) => (
-            <Chip key={k} checked={status === k} onChange={() => setStatus(k)} size="md">{l} {counts[k]}</Chip>))}
+            <ToggleChip key={k} on={status === k} onClick={() => setStatus(k)}>{l} {counts[k]}</ToggleChip>))}
         </Group>
         <Button variant="subtle" size="md" mt="xs" ms={-12} onClick={sf.toggle} aria-expanded={sfOpen}>{sfOpen ? '▾' : '‹'} מיון וסינון מתקדם{activeCount ? ` (${activeCount})` : ''}</Button>
         <Collapse in={sfOpen}><Box pt="xs" pb="xs">
@@ -122,7 +117,7 @@ export function AdminCollection({ id }) {
       </Paper>
 
       {!rows.length ? (
-        <Paper withBorder radius="lg" p={50} ta="center" bg="#fbf6e8">
+        <Paper withBorder radius="lg" p={50} ta="center" bg="#fffdf8">
           {all.length ? <><Title order={3}>אין פריטים בסינון הזה</Title><Text c="dimmed">נסו לשנות את הסינון או את החיפוש.</Text></> : <><Title order={3}>האוסף עדיין ריק</Title><Text c="dimmed" mb="md">הוסיפו את הפריט הראשון: העלו קבצים והמערכת תמלא את שדות האוסף.</Text><Button onClick={() => go(`/admin/collection/${id}/add`)}>＋ הוספת פריט ראשון</Button></>}
         </Paper>
       ) : view === 'gal' ? (
@@ -131,33 +126,34 @@ export function AdminCollection({ id }) {
         </SimpleGrid>
       ) : (
         <Table.ScrollContainer minWidth={mobile ? 640 : 900} type="native">
-          <Table verticalSpacing={0} horizontalSpacing={0} bg="#fbf6e8" style={{ border: '1px solid #dfd2b0', fontSize: 15 }}>
+          <Table verticalSpacing={0} horizontalSpacing={0} bg="#fffdf8" style={{ border: '1px solid #d9d1bf', fontSize: 15 }}>
             <Table.Thead><Table.Tr>
               {cols.map((c) => (
                 <Table.Th key={c.k} className={c.k === 't' ? 'stk' : ''} p={12} aria-sort={sort.k === c.k ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'} style={{ whiteSpace: 'nowrap' }}>
                   <button type="button" className="sortbtn" onClick={() => toggleSort(c.k)}>{c.label}<span aria-hidden="true">{sort.k === c.k ? (sort.dir > 0 ? ' ↑' : ' ↓') : ''}</span></button>
                 </Table.Th>))}
-              {!mobile && <Table.Th />}
+              <Table.Th />
             </Table.Tr></Table.Thead>
             <Table.Tbody>
-              {rows.map((i) => (
-                <Table.Tr key={i.id} className={sel[i.id] ? 'sel' : ''} style={{ borderTop: '1px solid #dfd2b0' }}>
-                  {cols.map((c) => c.k === 't' ? (
-                    <Table.Td key="t" className="stk" miw={mobile ? 170 : 300}>
-                      <Group wrap="nowrap" gap="sm" pis={10}>
-                        <Checkbox aria-label="בחירה" size="md" checked={!!sel[i.id]} onChange={(e) => setSel({ ...sel, [i.id]: e.currentTarget.checked })} />
-                        {!mobile && <Scene item={i} style={{ width: 52, aspectRatio: '4/3', borderRadius: 6, flex: 'none' }} />}
-                        {mobile ? <UnstyledButton onClick={() => setEdit(i)} fw={500} py={10}>{i.t}</UnstyledButton> : <input className="cell" aria-label="כותרת" key={i.t} defaultValue={i.t} onBlur={(e) => commit(i, 't', e.target.value)} />}
-                      </Group>
-                    </Table.Td>
-                  ) : c.k === 'st' ? (
-                    <Table.Td key="st" px={12}><Badge variant="light" color={i.st === 'pub' ? 'brand' : 'sun'}>{i.st === 'pub' ? 'מוצג' : 'טיוטה'}</Badge></Table.Td>
-                  ) : (
-                    <Table.Td key={c.k} px={mobile ? 12 : 0}>
-                      {mobile ? <Text size="sm">{String(cv(i, c.k))}</Text> : <input className="cell" aria-label={c.label} key={String(cv(i, c.k))} defaultValue={cv(i, c.k)} onBlur={(e) => commit(i, c.k, e.target.value)} />}
-                    </Table.Td>))}
-                  {!mobile && <Table.Td px={8}><Button variant="default" size="compact-md" onClick={() => setEdit(i)}>עריכה</Button></Table.Td>}
-                </Table.Tr>))}
+              {rows.map((i) => {
+                const on = !!sel[i.id], bg = on ? '#e6eee5' : undefined;
+                return (
+                  <Table.Tr key={i.id} className="clickrow" onClick={() => setEdit(i)} style={{ borderTop: '1px solid #d9d1bf', background: bg }}>
+                    {cols.map((c) => c.k === 't' ? (
+                      <Table.Td key="t" className="stk" miw={mobile ? 180 : 320} style={{ background: on ? '#e6eee5' : undefined }}>
+                        <Group wrap="nowrap" gap="sm" pis={10} py={6}>
+                          <Checkbox aria-label="בחירה" size="md" checked={on} onClick={(e) => e.stopPropagation()} onChange={(e) => setSel({ ...sel, [i.id]: e.currentTarget.checked })} />
+                          {!mobile && <Scene item={i} style={{ width: 52, aspectRatio: '4/3', borderRadius: 6, flex: 'none' }} />}
+                          <Text fw={700} lineClamp={2}>{i.t}</Text>
+                        </Group>
+                      </Table.Td>
+                    ) : c.k === 'st' ? (
+                      <Table.Td key="st" px={12}><Badge variant="light" color={i.st === 'pub' ? 'brand' : 'sun'}>{i.st === 'pub' ? 'מוצג' : 'טיוטה'}</Badge></Table.Td>
+                    ) : (
+                      <Table.Td key={c.k} px={12} maw={220}>{String(cv(i, c.k)) === '' ? <Text c="dimmed" size="sm" aria-label="ריק">—</Text> : <Text size="sm" lineClamp={2}>{String(cv(i, c.k))}</Text>}</Table.Td>))}
+                    <Table.Td px={8} onClick={(e) => e.stopPropagation()}><Button variant="default" size="compact-md" onClick={() => setEdit(i)}>עריכה</Button></Table.Td>
+                  </Table.Tr>);
+              })}
             </Table.Tbody>
           </Table>
         </Table.ScrollContainer>
@@ -183,10 +179,10 @@ export function AdminCollection({ id }) {
   );
 }
 
-function EditItemModal({ item, col, onClose }) {
+export function EditItemModal({ item, col, onClose }) {
   const { updateItem } = useStore();
-  const [t, setT] = useState(item.t), [y, setY] = useState(String(item.y)), [labs, setLabs] = useState(item.labs.join(', ')), [st, setSt] = useState(item.st), [f, setF] = useState({ ...item.f });
-  const save = () => { updateItem(item.id, { t, y: +y || item.y, labs: labs.split(/[,،]/).map((s) => s.trim()).filter(Boolean), st, f }); onClose(); toast('✓ נשמר'); };
+  const [t, setT] = useState(item.t), [y, setY] = useState(String(item.y)), [labs, setLabs] = useState(item.labs), [st, setSt] = useState(item.st), [f, setF] = useState({ ...item.f });
+  const save = () => { updateItem(item.id, { t, y: +y || item.y, labs, st, f }); onClose(); toast('✓ נשמר'); };
   const trash = () => {
     const old = item.st; updateItem(item.id, { st: 'trash' }); onClose();
     notifications.show({ id: 'undo' + item.id, color: 'dark', autoClose: 6000, message: (
@@ -196,13 +192,13 @@ function EditItemModal({ item, col, onClose }) {
   return (
     <Modal opened onClose={onClose} title={<Text fw={700} size="xl">עריכת פריט</Text>} size="lg" fullScreen={useMobile()}>
       <Stack gap="md">
-        <Text size="sm" c="dimmed">אוסף: {col.name} · {filesOf(item).length} קבצים: {filesOf(item).join(', ')}</Text>
+        <Paper bg="#fffdf8" withBorder p="sm" radius="md"><Text size="sm" fw={700}>אוסף: {col.name}</Text><Text size="sm" c="dimmed" dir="ltr" ta="end">{filesOf(item).join('  ·  ')}</Text></Paper>
         <TextInput label="כותרת" value={t} onChange={(e) => setT(e.currentTarget.value)} />
         <TextInput label="שנה" inputMode="numeric" value={y} onChange={(e) => setY(e.currentTarget.value)} />
         {col.fields.map((fl) => <TextInput key={fl.k} label={fl.label} value={fv({ f }, fl.k)} onChange={(e) => setF({ ...f, [fl.k]: e.currentTarget.value })} />)}
-        <TextInput label="תוויות (מופרדות בפסיק)" value={labs} onChange={(e) => setLabs(e.currentTarget.value)} />
+        <TagsInput label="תוויות" description="הקלידו תווית ולחצו Enter להוספה" size="lg" value={labs} onChange={setLabs} splitChars={[',', '،']} />
         <Select label="מצב" data={[{ value: 'pub', label: 'מוצג באתר' }, { value: 'draft', label: 'טיוטה (מוסתר)' }]} value={st} onChange={setSt} />
-        <Group mt="sm"><Button onClick={save}>שמירה</Button><Button variant="default" onClick={onClose}>ביטול</Button><Button variant="outline" color="red" onClick={trash} ms="auto">העברה לפח</Button></Group>
+        <Group py="sm" mt="sm" style={{ position: 'sticky', bottom: 0, background: 'white', borderTop: '1px solid #d9d1bf', zIndex: 5 }}><Button onClick={save}>שמירה</Button><Button variant="default" onClick={onClose}>ביטול</Button><Button variant="outline" color="red" onClick={trash} ms="auto">העברה לפח</Button></Group>
       </Stack>
     </Modal>
   );
@@ -235,7 +231,7 @@ export function BackupPage() {
   return (
     <Page>
       <PageHeader title="גיבוי" description="גיבוי שומר עותק של כל הקבצים וכל האוספים. מומלץ פעם בחודש." />
-      <Paper withBorder radius="lg" p="xl" bg="#fbf6e8" maw={640}>
+      <Paper withBorder radius="lg" p="xl" bg="#fffdf8" maw={640}>
         <Text size="xl" mb="md">{backupDays === 0 ? '✓ גיבוי בוצע היום' : `הגיבוי האחרון בוצע לפני ${backupDays} ימים`}</Text>
         <Button onClick={() => { setBackupDays(0); toast('✓ הגיבוי ירד למחשב (הדגמה)'); }}>הדמיית הורדת גיבוי</Button>
         <Text c="dimmed" mt="md" size="sm">בהדגמה לא יורד קובץ אמיתי.</Text>
