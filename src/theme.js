@@ -1,7 +1,7 @@
 import { createTheme, Button, TextInput, Select, Textarea, NumberInput, Modal } from '@mantine/core';
 
-const green = ['#eef6ec', '#dfeadb', '#c3d8bd', '#a2c29a', '#7fa974', '#5f8f55', '#3f7a3a', '#2f6b3a', '#1f5130', '#143a22'];
-const sun = ['#fff3e6', '#fde3c8', '#f9c590', '#f5a653', '#f08a28', '#e8751a', '#c25e0e', '#9d4a08', '#7a3a05', '#5a2a03'];
+const green = ['#eef4ee', '#e6eee5', '#c9dbc9', '#a6c3a8', '#7fa583', '#5a8a65', '#3d7050', '#2f6048', '#24513d', '#173e31'];
+const sun = ['#fbf0e4', '#f8e6d3', '#f1cfaa', '#e8b07c', '#d98f52', '#bd6029', '#a4521f', '#8c471c', '#703713', '#512808'];
 
 // Older volunteers: large type, large targets, strong contrast. Sizes are set once here.
 export const theme = createTheme({
