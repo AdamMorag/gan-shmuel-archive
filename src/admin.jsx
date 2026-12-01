@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Affix, Badge, Box, Button, Checkbox, Chip, CloseButton, Container, Group, Modal, Paper, SegmentedControl, Select, SimpleGrid, Stack, Table, Text, TextInput, Title, UnstyledButton } from '@mantine/core';
+import { Affix, Badge, Box, Button, Checkbox, Chip, CloseButton, Collapse, Container, Group, Modal, Paper, SegmentedControl, Select, SimpleGrid, Stack, Table, Text, TextInput, Title, UnstyledButton } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import { useMediaQuery } from '@mantine/hooks';
@@ -7,7 +7,8 @@ import { go } from './router';
 import { cv, flagsOf, useStore } from './store';
 import { filesOf, fv, TYPES } from './data';
 import { hay, words } from './search';
-import { Scene, ItemCard } from './ui';
+import { Scene, ItemCard, Page, PageHeader } from './ui';
+import { useDisclosure } from '@mantine/hooks';
 
 const toast = (message) => notifications.show({ message, color: 'brand' });
 const useMobile = () => useMediaQuery('(max-width: 48em)', false, { getInitialValueInEffect: false });
@@ -15,14 +16,9 @@ const useMobile = () => useMediaQuery('(max-width: 48em)', false, { getInitialVa
 export function AdminCollections() {
   const { collections, items } = useStore();
   return (
-    <Container size="lg" py="xl">
-      <Group justify="space-between" align="flex-start" mb="xl" gap="md">
-        <Box maw={680}>
-          <Title order={1}>אוספים</Title>
-          <Text size="lg" c="dimmed">אוסף הוא קבוצת פריטים עם אותם שדות. פתחו אוסף כדי לראות את הפריטים שלו ולהוסיף אליו פריטים חדשים.</Text>
-        </Box>
-        <Button onClick={() => go('/admin/new')}>＋ יצירת אוסף</Button>
-      </Group>
+    <Page>
+      <PageHeader title="אוספים" description="אוסף הוא קבוצת פריטים עם אותם שדות. פתחו אוסף כדי לראות את הפריטים שלו ולהוסיף אליו פריטים חדשים."
+        actions={<Button onClick={() => go('/admin/new')}>＋ יצירת אוסף</Button>} />
       <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
         {collections.map((c) => {
           const all = items.filter((i) => i.col === c.id && i.st !== 'trash');
@@ -42,7 +38,7 @@ export function AdminCollections() {
           );
         })}
       </SimpleGrid>
-    </Container>
+    </Page>
   );
 }
 
@@ -53,8 +49,9 @@ export function AdminCollection({ id }) {
   const [view, setView] = useState(mobile ? 'gal' : 'tab');
   const [status, setStatus] = useState('all'), [query, setQuery] = useState('');
   const [sort, setSort] = useState({ k: '', dir: 1 }), [filters, setFilters] = useState([]), [fcol, setFcol] = useState('t'), [fval, setFval] = useState('');
+  const [sfOpen, sf] = useDisclosure(false);
   const [sel, setSel] = useState({}), [edit, setEdit] = useState(null), [fieldsOpen, setFieldsOpen] = useState(false), [bf, setBf] = useState('y'), [bv, setBv] = useState('');
-  if (!col) return <Container py="xl"><Text>האוסף לא נמצא.</Text></Container>;
+  if (!col) return <Page><Text>האוסף לא נמצא.</Text></Page>;
 
   const all = items.filter((i) => i.col === id && i.st !== 'trash');
   const cols = [{ k: 't', label: 'כותרת' }, { k: 'y', label: 'שנה' }, ...col.fields.map((f) => ({ k: f.k, label: f.label + (f.pr ? ' (פנימי)' : '') })), { k: 'st', label: 'מצב' }];
@@ -85,26 +82,23 @@ export function AdminCollection({ id }) {
     onConfirm: () => { updateMany(selIds, (i) => ({ ...i, st })); setSel({}); toast('✓ בוצע'); },
   });
 
+  const activeCount = filters.length + (sort.k ? 1 : 0);
   return (
-    <Container size="lg" py="xl">
-      <Group gap={8} mb="sm" c="dimmed">
-        <Button variant="subtle" size="compact-md" onClick={() => go('/admin')}>אוספים</Button><Text>‹</Text><Text fw={700} c="dark">{col.name}</Text>
-      </Group>
-      <Group justify="space-between" align="flex-start" mb="lg" gap="md">
-        <Box maw={640}><Title order={1}>{col.name}</Title><Text c="dimmed">{col.desc}. שדות האוסף: {col.fields.map((f) => f.label).join(', ')}.</Text></Box>
-        <Group gap="sm">
-          <Button onClick={() => go(`/admin/collection/${id}/add`)}>＋ הוספת פריט</Button>
-          <Button variant="default" onClick={() => setFieldsOpen(true)}>שדות האוסף</Button>
-          <Button variant="default" onClick={exportCsv}>ייצוא CSV</Button>
+    <Page>
+      <PageHeader title={col.name} description={`${col.desc}. שדות האוסף: ${col.fields.map((f) => f.label).join(', ')}.`}
+        actions={<><Button onClick={() => go(`/admin/collection/${id}/add`)}>＋ הוספת פריט</Button><Button variant="default" onClick={() => setFieldsOpen(true)}>שדות האוסף</Button><Button variant="default" onClick={exportCsv}>ייצוא CSV</Button></>} />
+
+      <Paper withBorder radius="lg" p="md" mb="lg" bg="#fbf6e8">
+        <Group justify="space-between" gap="md" mb="md">
+          <TextInput aria-label="חיפוש בתוך האוסף" placeholder="חיפוש בתוך האוסף: שם, שנה או פרט" value={query} onChange={(e) => setQuery(e.currentTarget.value)} style={{ flex: '1 1 260px' }} />
+          <SegmentedControl size="md" value={view} onChange={setView} data={[{ value: 'tab', label: 'טבלה' }, { value: 'gal', label: 'תמונות' }]} />
         </Group>
-      </Group>
-
-      <Group gap="xs" mb="md" role="group" aria-label="סינון פריטים">
-        {[['all', 'הכול'], ['pub', 'מוצגים באתר'], ['draft', 'טיוטות'], ['check', 'דורשים בדיקה']].map(([k, l]) => (
-          <Chip key={k} checked={status === k} onChange={() => setStatus(k)} size="md">{l} {counts[k]}</Chip>))}
-      </Group>
-
-      <Paper withBorder radius="lg" p="md" mb="md" bg="#fbf6e8">
+        <Group gap="xs" role="group" aria-label="סינון פריטים">
+          {[['all', 'הכול'], ['pub', 'מוצגים באתר'], ['draft', 'טיוטות'], ['check', 'דורשים בדיקה']].map(([k, l]) => (
+            <Chip key={k} checked={status === k} onChange={() => setStatus(k)} size="md">{l} {counts[k]}</Chip>))}
+        </Group>
+        <Button variant="subtle" size="md" mt="xs" ms={-12} onClick={sf.toggle} aria-expanded={sfOpen}>{sfOpen ? '▾' : '‹'} מיון וסינון מתקדם{activeCount ? ` (${activeCount})` : ''}</Button>
+        <Collapse in={sfOpen}><Box pt="xs" pb="xs">
         <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
           <Group align="flex-end" gap="xs" wrap="nowrap">
             <Select label="מיון לפי" style={{ flex: 1 }} data={[{ value: '', label: 'ללא מיון' }, ...cols.map((c) => ({ value: c.k, label: c.label }))]} value={sort.k} onChange={(v) => setSort({ k: v, dir: sort.dir })} />
@@ -117,6 +111,7 @@ export function AdminCollection({ id }) {
             <Button variant="default" onClick={() => { if (fval.trim()) { setFilters([...filters, { k: fcol, v: fval.trim() }]); setFval(''); } }}>הוספה</Button>
           </Group>
         </SimpleGrid>
+        </Box></Collapse>
         {(filters.length > 0 || sort.k) && (
           <Group gap="xs" mt="md">
             {filters.map((f, j) => <Badge key={j} size="lg" variant="light" rightSection={<CloseButton size="xs" aria-label="הסרה" onClick={() => setFilters(filters.filter((_, x) => x !== j))} />}>{label(f.k)} מכיל ״{f.v}״</Badge>)}
@@ -125,11 +120,6 @@ export function AdminCollection({ id }) {
           </Group>
         )}
       </Paper>
-
-      <Group justify="space-between" mb="md" gap="md">
-        <TextInput aria-label="חיפוש בטבלה" placeholder="הקלידו שם, שנה או פרט" value={query} onChange={(e) => setQuery(e.currentTarget.value)} style={{ flex: '1 1 260px', maxWidth: 480 }} />
-        <SegmentedControl size="md" value={view} onChange={setView} data={[{ value: 'tab', label: 'טבלה' }, { value: 'gal', label: 'תמונות' }]} />
-      </Group>
 
       {!rows.length ? (
         <Paper withBorder radius="lg" p={50} ta="center" bg="#fbf6e8">
@@ -189,7 +179,7 @@ export function AdminCollection({ id }) {
       )}
       {edit && <EditItemModal key={edit.id} item={items.find((x) => x.id === edit.id)} col={col} onClose={() => setEdit(null)} />}
       {fieldsOpen && <FieldsModal col={col} onClose={() => setFieldsOpen(false)} />}
-    </Container>
+    </Page>
   );
 }
 
@@ -243,14 +233,13 @@ function FieldsModal({ col, onClose }) {
 export function BackupPage() {
   const { backupDays, setBackupDays } = useStore();
   return (
-    <Container size="md" py="xl">
-      <Title order={1}>גיבוי</Title>
-      <Text size="lg" c="dimmed" mb="lg">גיבוי שומר עותק של כל הקבצים וכל האוספים. מומלץ פעם בחודש.</Text>
-      <Paper withBorder radius="lg" p="xl" bg="#fbf6e8">
+    <Page>
+      <PageHeader title="גיבוי" description="גיבוי שומר עותק של כל הקבצים וכל האוספים. מומלץ פעם בחודש." />
+      <Paper withBorder radius="lg" p="xl" bg="#fbf6e8" maw={640}>
         <Text size="xl" mb="md">{backupDays === 0 ? '✓ גיבוי בוצע היום' : `הגיבוי האחרון בוצע לפני ${backupDays} ימים`}</Text>
         <Button onClick={() => { setBackupDays(0); toast('✓ הגיבוי ירד למחשב (הדגמה)'); }}>הדמיית הורדת גיבוי</Button>
-        <Text c="dimmed" mt="md" size="sm">בגרסה המלאה, הגיבוי יכלול את הקבצים המקוריים ואת נתוני האוספים. בהדגמה לא יורד קובץ אמיתי.</Text>
+        <Text c="dimmed" mt="md" size="sm">בהדגמה לא יורד קובץ אמיתי.</Text>
       </Paper>
-    </Container>
+    </Page>
   );
 }

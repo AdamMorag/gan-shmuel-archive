@@ -5,7 +5,7 @@ import { useMediaQuery } from '@mantine/hooks';
 import { go, goBack, useRoute } from './router';
 import { cv, useStore } from './store';
 import { code, filesOf } from './data';
-import { CollTile, Hl, ItemCard, Scene } from './ui';
+import { BackLink, CollTile, Hl, ItemCard, Page, PageHeader, Scene } from './ui';
 import { decadeOf, hay, parseQuery, words } from './search';
 
 const DECADES = [1920, 1930, 1940, 1950, 1960, 1970, 1980];
@@ -54,9 +54,8 @@ export function Home() {
           </Group>
         </Container>
       </Box>
-      <Container size="lg" py="xl">
-        {active && (
-          <Paper withBorder radius="lg" p="md" mb="xl" bg="#fbf6e8">
+      <Page>
+        <Paper withBorder radius="lg" p="md" mb="xl" bg="#fbf6e8">
             <SimpleGrid cols={{ base: 2, sm: admin ? 3 : 2 }}>
               <Select label="אוסף" data={[{ value: '0', label: 'כל האוספים' }, ...collections.map((c) => ({ value: String(c.id), label: c.name }))]} value={String(col)} onChange={(v) => set({ col: v === '0' ? '' : v })} />
               <Select label="תקופה" data={[{ value: '0', label: 'כל התקופות' }, ...DECADES.map((d) => ({ value: String(d), label: `שנות ה־${String(d).slice(2)}` }))]} value={String(dec)} onChange={(v) => set({ dec: v === '0' ? '' : v })} />
@@ -69,7 +68,6 @@ export function Home() {
               </Group>
             </ScrollArea>
           </Paper>
-        )}
         {active ? (
           <>
             <Group justify="space-between" mb="md">
@@ -101,7 +99,7 @@ export function Home() {
             </Box>
           </Stack>
         )}
-      </Container>
+      </Page>
     </>
   );
 }
@@ -110,21 +108,18 @@ export function CollectionPublic({ id }) {
   const { items, collections, admin } = useStore();
   const col = collections.find((c) => c.id === id);
   const [dec, setDec] = useState(0);
-  if (!col) return <Container py="xl"><Text>האוסף לא נמצא.</Text></Container>;
+  if (!col) return <Page><Text>האוסף לא נמצא.</Text></Page>;
   const l = items.filter((i) => i.col === id && (admin ? i.st !== 'trash' : i.st === 'pub') && (!dec || decadeOf(i.y) === dec));
   return (
-    <Container size="lg" py="xl">
-      <Button variant="subtle" size="md" onClick={() => go('/')} mb="md">‹ חזרה לדף הבית</Button>
-      <Group justify="space-between" align="flex-end" mb="lg">
-        <Box><Text c="sun.7" fw={700} size="sm">אוסף</Text><Title order={1}>{col.name}</Title><Text c="dimmed">{col.desc}</Text></Box>
-        <Select aria-label="תקופה" w={220} data={[{ value: '0', label: 'כל התקופות' }, ...DECADES.map((d) => ({ value: String(d), label: `שנות ה־${String(d).slice(2)}` }))]} value={String(dec)} onChange={(v) => setDec(+v)} />
-      </Group>
+    <Page>
+      <PageHeader title={col.name} description={col.desc}
+        actions={<Select aria-label="תקופה" w={220} data={[{ value: '0', label: 'כל התקופות' }, ...DECADES.map((d) => ({ value: String(d), label: `שנות ה־${String(d).slice(2)}` }))]} value={String(dec)} onChange={(v) => setDec(+v)} />} />
       {l.length ? (
         <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing={{ base: 'sm', sm: 'lg' }}>
           {l.map((i) => <ItemCard key={i.id} item={i} admin={admin} colName={col.name} onClick={() => go('/item/' + i.id)} />)}
         </SimpleGrid>
       ) : <Text ta="center" c="dimmed" py={60}>אין פריטים להצגה.</Text>}
-    </Container>
+    </Page>
   );
 }
 
@@ -132,7 +127,7 @@ export function ItemPage({ id }) {
   const { items, collections, admin } = useStore();
   const item = items.find((i) => i.id === id);
   const [zoom, setZoom] = useState(1), [rot, setRot] = useState(0);
-  if (!item) return <Container py="xl"><Text>הפריט לא נמצא.</Text></Container>;
+  if (!item) return <Page><Text>הפריט לא נמצא.</Text></Page>;
   const col = collections.find((c) => c.id === item.col);
   const n = (+item.r.split('/')[0]) / (+item.r.split('/')[1]);
   const files = filesOf(item);
@@ -141,8 +136,8 @@ export function ItemPage({ id }) {
     .concat(item.labs.length ? [['נושאים', <Group key="l" gap={6}>{item.labs.map((l) => <Chip key={l} checked={false} onChange={() => go('/?topic=' + encodeURIComponent(l))} size="sm">{l}</Chip>)}</Group>]] : [])
     .concat(files.length > 1 ? [['קבצים', files.join(' · ')]] : []);
   return (
-    <Container size="lg" py="xl">
-      <Button variant="subtle" size="md" onClick={() => goBack('/')} mb="md">‹ חזרה</Button>
+    <Page>
+      <BackLink label="חזרה" onClick={() => goBack('/')} />
       <SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl">
         <Box>
           <Box bg="#2a2a24" style={{ borderRadius: 16, overflow: 'hidden', height: 'min(60vh, 520px)', display: 'grid', placeItems: 'center', position: 'relative' }}>
@@ -169,6 +164,6 @@ export function ItemPage({ id }) {
           </Group>
         </Stack>
       </SimpleGrid>
-    </Container>
+    </Page>
   );
 }

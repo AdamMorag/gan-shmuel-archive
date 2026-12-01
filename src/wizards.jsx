@@ -4,7 +4,7 @@ import { notifications } from '@mantine/notifications';
 import { go } from './router';
 import { useStore } from './store';
 import { SAMP, TPL, TYPES, filesOf, fv } from './data';
-import { Scene } from './ui';
+import { BackLink, Page, Scene } from './ui';
 
 const toast = (message) => notifications.show({ message, color: 'brand' });
 const STAGES = ['מעלה את הקובץ', 'קורא את הטקסט', 'מזהה תאריך, אנשים ומקומות', 'מציע תוויות ושדות', 'בודק כפילויות'];
@@ -46,8 +46,8 @@ export function AddItem({ id }) {
   };
 
   return (
-    <Container size="md" py="xl">
-      <Button variant="subtle" size="md" mb="sm" onClick={() => go('/admin/collection/' + id)}>‹ חזרה לאוסף ״{col.name}״</Button>
+    <Page size="md">
+      <BackLink label={`חזרה לאוסף ״${col.name}״`} onClick={() => go('/admin/collection/' + id)} />
       <Stepper active={step} size="sm" mb="xl" allowNextStepsSelect={false} styles={stepperStyles}>
         <Stepper.Step label="העלאת קבצים" /><Stepper.Step label="קריאה אוטומטית" /><Stepper.Step label="בדיקה ואישור" />
       </Stepper>
@@ -109,7 +109,7 @@ export function AddItem({ id }) {
           </Stack>
         );
       })()}
-    </Container>
+    </Page>
   );
 }
 
@@ -122,8 +122,8 @@ export function NewCollection() {
     toast('✓ האוסף נוצר'); go('/admin/collection/' + id);
   };
   return (
-    <Container size="md" py="xl">
-      <Button variant="subtle" size="md" mb="sm" onClick={() => go('/admin')}>‹ חזרה לאוספים</Button>
+    <Page size="md">
+      <BackLink label="חזרה לאוספים" onClick={() => go('/admin')} />
       <Stepper active={step} size="sm" mb="xl" allowNextStepsSelect={false} styles={stepperStyles}><Stepper.Step label="שם ותבנית" /><Stepper.Step label="שדות האוסף" /></Stepper>
       {step === 0 ? (
         <Stack gap="lg">
@@ -133,7 +133,7 @@ export function NewCollection() {
           <Stack gap="sm" role="radiogroup">
             {Object.keys(TPL).map((k) => <Choice key={k} on={tpl === k} onClick={() => setTpl(k)} title={TPL[k].n} text={TPL[k].f.length ? TPL[k].f.map((x) => x.split('|')[0]).join(', ') : 'בלי שדות מוכנים'} />)}
           </Stack>
-          <Group><Button disabled={!name.trim()} onClick={() => { setFields(toFields(tpl)); setStep(1); }}>המשך</Button><Button variant="default" onClick={() => go('/admin')}>ביטול</Button></Group>
+          <Group><Button disabled={!name.trim()} onClick={() => { setFields(toFields(tpl)); setStep(1); }}>המשך</Button></Group>
         </Stack>
       ) : (
         <Stack gap="md">
@@ -148,9 +148,9 @@ export function NewCollection() {
             <Button variant="default" onClick={() => setFields([...fields, { label: 'שדה חדש', type: 'text' }])}>＋ הוספת שדה</Button>
             <Button variant="default" onClick={() => { setFields([...fields, { label: 'שם הצלם', type: 'text' }, { label: 'תאריך הצילום', type: 'text' }]); toast('✨ נוספו 2 שדות שהוצעו'); }}>✨ הצעה אוטומטית מקובץ לדוגמה</Button>
           </Group>
-          <Group mt="md"><Button onClick={create}>יצירת האוסף</Button><Button variant="default" onClick={() => setStep(0)}>‹ חזרה</Button></Group>
+          <Group mt="md"><Button onClick={create}>יצירת האוסף</Button><Button variant="default" onClick={() => setStep(0)}>לשלב הקודם</Button></Group>
         </Stack>
       )}
-    </Container>
+    </Page>
   );
 }

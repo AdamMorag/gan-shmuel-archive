@@ -6,21 +6,25 @@ import { AdminCollection, AdminCollections, BackupPage } from './admin';
 import { CollectionPublic, Home, ItemPage } from './pub';
 import { AddItem, NewCollection } from './wizards';
 
-function Brand({ to, label }) {
-  return (
-    <Group gap="sm" wrap="nowrap" onClick={() => go(to)} style={{ cursor: 'pointer' }} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && go(to)}>
-      <Box w={40} h={40} bg="sun.5" c="white" fw={700} style={{ borderRadius: 10, display: 'grid', placeItems: 'center', fontSize: 14, flex: 'none' }}>ג״ש</Box>
-      <Text fw={700} size="lg" c="white" style={{ whiteSpace: 'nowrap' }}>{label}</Text>
-    </Group>
-  );
-}
-
-function Header({ children, nav }) {
+// One header on every screen. Sections live here (and only here); guests see just the brand and login.
+function Header({ nav, children }) {
+  const tabs = nav.map((t) => (
+    <Button key={t.to} size="sm" variant={t.on ? 'white' : 'subtle'} color={t.on ? 'brand' : 'white'} c={t.on ? 'brand.8' : 'white'} aria-current={t.on ? 'page' : undefined} onClick={() => go(t.to)}>{t.label}</Button>
+  ));
   return (
     <Box bg="brand.8" c="white" style={{ position: 'sticky', top: 0, zIndex: 50 }}>
       <Container size="lg" py={10}>
-        <Group justify="space-between" gap="sm" wrap="nowrap">{children}</Group>
-        {nav && <Group gap="xs" mt={8}>{nav}</Group>}
+        <Group justify="space-between" gap="sm" wrap="nowrap">
+          <Group gap="lg" wrap="nowrap">
+            <Group gap="sm" wrap="nowrap" onClick={() => go('/')} style={{ cursor: 'pointer' }} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && go('/')}>
+              <Box w={40} h={40} bg="sun.5" c="white" fw={700} style={{ borderRadius: 10, display: 'grid', placeItems: 'center', fontSize: 14, flex: 'none' }}>ג״ש</Box>
+              <Text fw={700} size="lg" c="white" style={{ whiteSpace: 'nowrap' }}>ארכיון גן שמואל</Text>
+            </Group>
+            {tabs.length > 0 && <Group gap={4} visibleFrom="sm">{tabs}</Group>}
+          </Group>
+          <Group gap="xs" wrap="nowrap">{children}</Group>
+        </Group>
+        {tabs.length > 0 && <Group gap={4} mt={8} hiddenFrom="sm">{tabs}</Group>}
       </Container>
     </Box>
   );
@@ -45,26 +49,19 @@ export default function App() {
   else if (p[0] === 'item') page = <ItemPage id={+p[1]} />;
   else page = <Home />;
 
+  const nav = admin ? [
+    { to: '/', label: 'חיפוש', on: !inAdmin },
+    { to: '/admin', label: 'אוספים', on: inAdmin && p[1] !== 'backup' },
+    { to: '/admin/backup', label: 'גיבוי', on: inAdmin && p[1] === 'backup' },
+  ] : [];
   const exit = () => { setAdmin(false); go('/'); };
-  const tab = (to, label, on) => <Button key={to} size="sm" variant={on ? 'white' : 'subtle'} color={on ? 'brand' : 'white'} c={on ? 'brand.8' : 'white'} onClick={() => go(to)}>{label}</Button>;
-  const aPage = p[1] || '';
 
   return (
     <>
-      {admin && inAdmin ? (
-        <Header nav={[tab('/admin', 'אוספים', aPage !== 'backup'), tab('/admin/backup', 'גיבוי', aPage === 'backup'), tab('/', 'חיפוש באתר', false)]}>
-          <Brand to="/admin" label="ניהול הארכיון" />
-          <Button size="sm" variant="outline" color="white" onClick={exit}>יציאה</Button>
-        </Header>
-      ) : (
-        <Header>
-          <Brand to="/" label="ארכיון גן שמואל" />
-          <Group gap="xs">
-            {admin ? <><Badge color="sun" size="lg">מצב מנהל</Badge><Button size="sm" variant="default" onClick={() => go('/admin')}>ניהול</Button><Button size="sm" variant="outline" color="white" onClick={exit}>יציאה</Button></>
-              : <Button size="sm" variant="outline" color="white" onClick={() => setLogin(true)}>כניסת מנהלים</Button>}
-          </Group>
-        </Header>
-      )}
+      <Header nav={nav}>
+        {admin ? <><Badge color="sun" size="lg" visibleFrom="xs">מצב מנהל</Badge><Button size="sm" variant="outline" color="white" onClick={exit}>יציאה</Button></>
+          : <Button size="sm" variant="outline" color="white" onClick={() => setLogin(true)}>כניסת מנהלים</Button>}
+      </Header>
       <main>{page}</main>
       <Text ta="center" size="sm" c="dimmed" py="xl">הדגמה בלבד · הנתונים והתמונות פיקטיביים</Text>
       <Modal opened={login} onClose={() => setLogin(false)} title={<Text fw={700} size="xl">כניסת מנהלים</Text>}>

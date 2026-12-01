@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { Badge, Box, Paper, Text, UnstyledButton } from '@mantine/core';
+import { Badge, Box, Button, Container, Group, Paper, Text, Title, UnstyledButton } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 import { sceneSvg } from './scene';
 import { filesOf } from './data';
 
@@ -43,3 +44,24 @@ export function CollTile({ col, cover, count, onClick }) {
     </UnstyledButton>
   );
 }
+
+// ---- Page structure shared by every screen, so the app reads as one system ----
+// Page: the same width and vertical rhythm everywhere.
+export const Page = ({ children, size = 'lg' }) => <Container size={size} py={{ base: 24, sm: 36 }}>{children}</Container>;
+
+// PageHeader: title, one line of description, and the page's actions (on phones the actions stretch full width).
+export function PageHeader({ title, description, actions }) {
+  const mobile = useMediaQuery('(max-width: 48em)', false, { getInitialValueInEffect: false });
+  return (
+    <Group justify="space-between" align="flex-start" gap="md" mb="xl">
+      <Box maw={700} style={{ flex: '1 1 320px' }}>
+        <Title order={1} fz={{ base: 28, sm: 34 }}>{title}</Title>
+        {description && <Text size="lg" c="dimmed" mt={4}>{description}</Text>}
+      </Box>
+      {actions && <Group gap="sm" grow={mobile} w={mobile ? '100%' : undefined}>{actions}</Group>}
+    </Group>
+  );
+}
+
+// BackLink: used only on focused flows (item page, add item, create collection). Top-level sections are reached from the header.
+export const BackLink = ({ label, onClick }) => <Button variant="subtle" size="md" mb="sm" ms={-12} onClick={onClick}>‹ {label}</Button>;
