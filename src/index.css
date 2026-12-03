@@ -88,3 +88,5 @@ table.dt { width: 100%; border-collapse: separate; border-spacing: 0; font-size:
   .dt-tcell { gap: 12px; }
   .dt-foot { padding: 10px 14px; }
 }
+/* Keep the table's own scrolling from widening the page (RTL scroll containers leak their width). */
+.dt-wrap { contain: paint; max-width: 100%; }
