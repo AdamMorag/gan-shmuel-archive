@@ -1,12 +1,13 @@
 import { createTheme, Button, TextInput, Select, Textarea, NumberInput, Modal } from '@mantine/core';
 
 const green = ['#eef4ee', '#e6eee5', '#c9dbc9', '#a6c3a8', '#7fa583', '#5a8a65', '#3d7050', '#2f6048', '#24513d', '#173e31'];
-const sun = ['#fbf0e4', '#f8e6d3', '#f1cfaa', '#e8b07c', '#d98f52', '#bd6029', '#a4521f', '#8c471c', '#703713', '#512808'];
+const sun = ['#fdf1e3', '#fbe3c8', '#f6c997', '#efa95f', '#e58a2c', '#d46a14', '#b8570d', '#9a480a', '#7b3a08', '#5a2a05'];
 
 // Older volunteers: large type, large targets, strong contrast. Sizes are set once here.
 export const theme = createTheme({
   fontFamily: 'Heebo, Arial, sans-serif',
-  headings: { fontFamily: 'Heebo, Arial, sans-serif', fontWeight: '700' },
+  // Display face for titles only (rounded, heavy, like old kibbutz print); Heebo for everything read or tapped.
+  headings: { fontFamily: '"Secular One", Heebo, Arial, sans-serif', fontWeight: '400' },
   primaryColor: 'brand',
   primaryShade: 8,
   defaultRadius: 'md',

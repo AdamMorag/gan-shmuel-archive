@@ -19,28 +19,28 @@ export function Hl({ text, q }) {
 export function ItemCard({ item, colName, q, admin, onClick }) {
   const n = filesOf(item).length;
   return (
-    <Paper component="article" withBorder radius="lg" className="hoverlift" tabIndex={0} bg="#fffdf8" style={{ overflow: 'hidden' }}
-      onClick={onClick} onKeyDown={(e) => e.key === 'Enter' && onClick()}>
+    <Box component="article" className="print" tabIndex={0} onClick={onClick} onKeyDown={(e) => e.key === 'Enter' && onClick()}>
       <Box pos="relative">
         <Scene item={item} style={{ aspectRatio: '4/3' }} />
-        {admin && item.st !== 'pub' && <Badge color="sun" variant="filled" pos="absolute" top={10} left={10}>טיוטה</Badge>}
+        {admin && item.st !== 'pub' && <Badge color="sun" variant="filled" pos="absolute" top={8} left={8}>טיוטה</Badge>}
       </Box>
-      <Box p="md">
-        <Text fw={700} lineClamp={2}><Hl text={item.t} q={q} /></Text>
-        <Text size="sm" c="dimmed">{colName} · {item.y}{n > 1 ? ` · ${n} קבצים` : ''}</Text>
+      <Box className="caption">
+        <Text className="print-title" fw={700} lineClamp={2} lh={1.35}><Hl text={item.t} q={q} /></Text>
+        <Group justify="space-between" align="baseline" wrap="nowrap" gap="xs" mt={4}>
+          <Text size="sm" c="dimmed" lineClamp={1}>{colName}</Text>
+          <Text className="stamp">{item.y}</Text>
+        </Group>
+        {n > 1 && <Text size="xs" c="dimmed">{n} קבצים בפריט</Text>}
       </Box>
-    </Paper>
+    </Box>
   );
 }
 
 export function CollTile({ col, cover, count, onClick }) {
   return (
-    <UnstyledButton onClick={onClick} className="hoverlift" style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', aspectRatio: '3/2', display: 'block', width: '100%' }}>
-      {cover && <Scene item={cover} style={{ position: 'absolute', inset: 0 }} />}
-      <Box pos="absolute" bottom={0} left={0} right={0} p="md" pt={40} c="white" style={{ background: 'linear-gradient(transparent, rgba(0,0,0,.8))' }}>
-        <Text fw={700} size="xl" lh={1.2}>{col.name}</Text>
-        <Text size="sm" opacity={0.9}>{count} פריטים</Text>
-      </Box>
+    <UnstyledButton onClick={onClick} className="album">
+      {cover ? <Scene item={cover} style={{ aspectRatio: '3/2' }} /> : <Box h={120} bg="#cdbf9b" />}
+      <Box className="label"><b>{col.name}</b><Text size="sm" c="dimmed">{count} פריטים</Text></Box>
     </UnstyledButton>
   );
 }

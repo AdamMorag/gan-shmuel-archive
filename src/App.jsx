@@ -63,7 +63,7 @@ export default function App() {
           : <Button size="sm" variant="outline" color="white" onClick={() => setLogin(true)}>כניסת מנהלים</Button>}
       </Header>
       <main>{page}</main>
-      <Text ta="center" size="sm" c="dimmed" py="xl">הדגמה בלבד · הנתונים והתמונות פיקטיביים</Text>
+      <Text ta="center" size="sm" c="dimmed" py="xl">הדגמה בלבד. הנתונים והתמונות פיקטיביים.</Text>
       <Modal opened={login} onClose={() => setLogin(false)} title={<Text fw={700} size="xl">כניסת מנהלים</Text>}>
         <Text c="dimmed" mb="md">הדגמה: הכניסה אפשרית בלי סיסמה.</Text>
         <Button fullWidth onClick={() => { setAdmin(true); setLogin(false); go('/admin'); }}>כניסה</Button>

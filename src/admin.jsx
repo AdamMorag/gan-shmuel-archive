@@ -8,6 +8,7 @@ import { cv, flagsOf, useStore } from './store';
 import { filesOf, fv, TYPES } from './data';
 import { hay, words } from './search';
 import { Scene, ItemCard, Page, PageHeader, ToggleChip } from './ui';
+import { DataTable } from './datatable';
 import { useDisclosure } from '@mantine/hooks';
 
 const toast = (message) => notifications.show({ message, color: 'brand' });
@@ -24,12 +25,12 @@ export function AdminCollections() {
           const all = items.filter((i) => i.col === c.id && i.st !== 'trash');
           const dr = all.filter((i) => i.st === 'draft').length, ck = all.filter((i) => flagsOf(i).length).length;
           return (
-            <UnstyledButton key={c.id} onClick={() => go('/admin/collection/' + c.id)} className="hoverlift" style={{ borderRadius: 18, overflow: 'hidden', border: '1px solid #d9d1bf', background: '#fffdf8' }}>
+            <UnstyledButton key={c.id} onClick={() => go('/admin/collection/' + c.id)} className="print" style={{ padding: 0, overflow: 'hidden' }}>
               <Group wrap="nowrap" gap={0} align="stretch">
                 <Stack gap={4} p="lg" style={{ flex: 1, minWidth: 0 }}>
                   <Text fw={700} size="xl">{c.name}</Text>
                   <Text c="dimmed">{c.desc}</Text>
-                  <Text fw={500}>{all.length} פריטים{dr ? ` · ${dr} טיוטות` : ''}{ck ? <Text span c="sun.8" fw={700}> · {ck} לבדיקה</Text> : null}</Text>
+                  <Group gap="xs"><Text fw={700}>{all.length} פריטים</Text>{dr > 0 && <Badge variant="light" color="gray">{dr} טיוטות</Badge>}{ck > 0 && <Badge variant="light" color="sun">{ck} לבדיקה</Badge>}</Group>
                   <Text size="xs" c="dimmed" lineClamp={2}>שדות: {c.fields.map((f) => f.label).join(' · ')}</Text>
                 </Stack>
                 {all[0] && <Scene item={all[0]} style={{ width: '36%', minHeight: 150, flex: 'none' }} />}
@@ -54,7 +55,7 @@ export function AdminCollection({ id }) {
   if (!col) return <Page><Text>האוסף לא נמצא.</Text></Page>;
 
   const all = items.filter((i) => i.col === id && i.st !== 'trash');
-  const cols = [{ k: 't', label: 'כותרת' }, { k: 'y', label: 'שנה' }, ...col.fields.map((f) => ({ k: f.k, label: f.label + (f.pr ? ' (פנימי)' : '') })), { k: 'st', label: 'מצב' }];
+  const cols = [{ k: 't', label: 'כותרת', type: 'title' }, { k: 'y', label: 'שנה', type: 'year' }, ...col.fields.map((f) => ({ k: f.k, label: f.label + (f.pr ? ' (פנימי)' : ''), type: f.type })), { k: 'st', label: 'מצב', type: 'status' }];
   const counts = { all: all.length, pub: all.filter((i) => i.st === 'pub').length, draft: all.filter((i) => i.st === 'draft').length, check: all.filter((i) => flagsOf(i).length).length };
   let rows = all.filter((i) => (status === 'all' || (status === 'check' ? flagsOf(i).length > 0 : i.st === status)) && words(query).every((w) => hay(i, col.name).includes(w)));
   filters.forEach((f) => { const q = f.v.toLowerCase(); rows = rows.filter((i) => String(cv(i, f.k)).toLowerCase().includes(q)); });
@@ -125,38 +126,7 @@ export function AdminCollection({ id }) {
           {rows.map((i) => <ItemCard key={i.id} item={i} admin colName={col.name} q={query} onClick={() => setEdit(i)} />)}
         </SimpleGrid>
       ) : (
-        <Table.ScrollContainer minWidth={mobile ? 640 : 900} type="native">
-          <Table verticalSpacing={0} horizontalSpacing={0} bg="#fffdf8" style={{ border: '1px solid #d9d1bf', fontSize: 15 }}>
-            <Table.Thead><Table.Tr>
-              {cols.map((c) => (
-                <Table.Th key={c.k} className={c.k === 't' ? 'stk' : ''} p={12} aria-sort={sort.k === c.k ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'} style={{ whiteSpace: 'nowrap' }}>
-                  <button type="button" className="sortbtn" onClick={() => toggleSort(c.k)}>{c.label}<span aria-hidden="true">{sort.k === c.k ? (sort.dir > 0 ? ' ↑' : ' ↓') : ''}</span></button>
-                </Table.Th>))}
-              <Table.Th />
-            </Table.Tr></Table.Thead>
-            <Table.Tbody>
-              {rows.map((i) => {
-                const on = !!sel[i.id], bg = on ? '#e6eee5' : undefined;
-                return (
-                  <Table.Tr key={i.id} className="clickrow" onClick={() => setEdit(i)} style={{ borderTop: '1px solid #d9d1bf', background: bg }}>
-                    {cols.map((c) => c.k === 't' ? (
-                      <Table.Td key="t" className="stk" miw={mobile ? 180 : 320} style={{ background: on ? '#e6eee5' : undefined }}>
-                        <Group wrap="nowrap" gap="sm" pis={10} py={6}>
-                          <Checkbox aria-label="בחירה" size="md" checked={on} onClick={(e) => e.stopPropagation()} onChange={(e) => setSel({ ...sel, [i.id]: e.currentTarget.checked })} />
-                          {!mobile && <Scene item={i} style={{ width: 52, aspectRatio: '4/3', borderRadius: 6, flex: 'none' }} />}
-                          <Text fw={700} lineClamp={2}>{i.t}</Text>
-                        </Group>
-                      </Table.Td>
-                    ) : c.k === 'st' ? (
-                      <Table.Td key="st" px={12}><Badge variant="light" color={i.st === 'pub' ? 'brand' : 'sun'}>{i.st === 'pub' ? 'מוצג' : 'טיוטה'}</Badge></Table.Td>
-                    ) : (
-                      <Table.Td key={c.k} px={12} maw={220}>{String(cv(i, c.k)) === '' ? <Text c="dimmed" size="sm" aria-label="ריק">—</Text> : <Text size="sm" lineClamp={2}>{String(cv(i, c.k))}</Text>}</Table.Td>))}
-                    <Table.Td px={8} onClick={(e) => e.stopPropagation()}><Button variant="default" size="compact-md" onClick={() => setEdit(i)}>עריכה</Button></Table.Td>
-                  </Table.Tr>);
-              })}
-            </Table.Tbody>
-          </Table>
-        </Table.ScrollContainer>
+        <DataTable rows={rows} cols={cols} sort={sort} onSort={toggleSort} sel={sel} setSel={setSel} onOpen={setEdit} mobile={mobile} />
       )}
 
       {selIds.length > 0 && (

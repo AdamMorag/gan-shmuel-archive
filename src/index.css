@@ -8,8 +8,6 @@ th.stk { background: #ebe6d9; z-index: 3; }
 tr.sel td.stk { background: #e6eee5; }
 .sortbtn { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
 .sortbtn:hover { text-decoration: underline; }
-.hoverlift { transition: box-shadow .15s, transform .15s; cursor: pointer; }
-.hoverlift:hover { box-shadow: 0 8px 24px rgba(30,43,34,.16); transform: translateY(-2px); }
 mark { background: #f4912f55; color: inherit; border-radius: 3px; padding: 0 2px; }
 
 .togglechip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 2px solid #c9b887; background: #fffdf6; color: #1e2b22; font-size: 15px; font-weight: 500; cursor: pointer; }
@@ -22,3 +20,71 @@ mark { background: #f4912f55; color: inherit; border-radius: 3px; padding: 0 2px
 tbody tr.clickrow { cursor: pointer; }
 tbody tr.clickrow:hover td { background: #f3efe3; }
 tbody tr.clickrow:hover td.stk { background: #f3efe3; }
+
+/* Mounted print: the photo sits on a paper mat with a caption beneath, like a page in a photo album. */
+.print { background: #fffdf8; border: 1px solid #d9d1bf; border-radius: 3px; padding: 10px 10px 12px; box-shadow: 0 6px 16px rgba(23,62,49,.10); cursor: pointer; }
+.print:hover { border-color: #24513d; }
+.print:hover .print-title { text-decoration: underline; }
+.print .caption { padding: 12px 4px 0; }
+.stamp { font-weight: 700; font-size: 18px; color: #9a480a; font-variant-numeric: tabular-nums; }
+/* Album cover: a collection. Spine on the reading side, label band on paper. */
+.album { display: block; width: 100%; text-align: start; background: #fffdf8; border: 1px solid #d9d1bf; border-inline-start: 14px solid #173e31; border-radius: 3px; cursor: pointer; padding: 0; overflow: hidden; }
+.album:hover { border-inline-start-color: #d46a14; }
+.album .label { padding: 12px 14px 14px; }
+.album .label b { font-family: "Secular One", Heebo, sans-serif; font-weight: 400; font-size: 22px; line-height: 1.2; display: block; color: #173e31; }
+/* Catalog card: the item's details, ruled like an index card. */
+.catalog { background: #fffdf8; border: 1px solid #d9d1bf; border-radius: 4px; padding: 22px 24px; }
+.catalog .reftab { display: inline-block; direction: ltr; font-size: 13px; letter-spacing: .04em; color: #5b685f; border: 1px solid #c9c0aa; border-radius: 3px; padding: 2px 10px; margin-bottom: 12px; }
+.catalog .rule { border-top: 2px solid #e5b9a0; margin: 12px 0 4px; }
+.catalog .row { display: flex; gap: 16px; padding: 11px 0; border-bottom: 1px solid #e6e0d0; align-items: flex-start; }
+.catalog .row:last-child { border-bottom: 0; }
+.catalog .row > .k { flex: none; width: 104px; color: #5b685f; }
+.mount { background: #fffdf8; padding: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.4); overflow: hidden; }
+.togglechip:focus-visible, .taglink:focus-visible, .print:focus-visible, .album:focus-visible { outline: 3px solid #d46a14; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.togglechip, .taglink { white-space: nowrap; }
+
+/* ---------- Data table ---------- */
+.dt-wrap { background: #fffdf8; border: 1px solid #d9d1bf; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 14px rgba(23,62,49,.07); }
+.dt-scroll { overflow-x: auto; }
+table.dt { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; }
+.dt th { background: #ebe6d9; padding: 14px 18px; text-align: start; font-size: 14px; font-weight: 700; color: #20362e; border-bottom: 2px solid #d9d1bf; white-space: nowrap; }
+.dt td { padding: 12px 18px; border-bottom: 1px solid #e6e0d0; vertical-align: middle; background: var(--rowbg, #fffdf8); color: #20362e; }
+.dt tbody tr:last-child td { border-bottom: 0; }
+.dt tbody tr { cursor: pointer; }
+.dt tbody tr:hover { --rowbg: #f6f2e6; }
+.dt tbody tr.sel { --rowbg: #e6eee5; }
+.dt tbody tr.sel td.c-title { box-shadow: inset -4px 0 0 #24513d; }
+.dt .c-title { position: sticky; inset-inline-start: 0; z-index: 2; padding-inline-start: 22px; border-inline-end: 1px solid #e6e0d0; }
+.dt th.c-title { z-index: 3; }
+.dt .num { font-variant-numeric: tabular-nums; }
+.dt-tcell { display: flex; align-items: center; gap: 16px; }
+.dt-thumbgap { width: 56px; flex: none; }
+.dt-thumb { box-shadow: 0 0 0 1px #d9d1bf; }
+.dt-title { font-weight: 700; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dt-sort { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.dt-sort:hover { text-decoration: underline; }
+.dt-sort:focus-visible { outline: 3px solid #d46a14; outline-offset: 3px; }
+.dt-arrow { color: #a29b86; font-size: 13px; }
+.dt-arrow.on { color: #24513d; font-size: 15px; }
+.dt-empty { color: #a29b86; }
+.dt-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 260px; }
+.dt-tags { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.dt-mini { background: #ebe6d9; border-radius: 999px; padding: 2px 10px; font-size: 13px; white-space: nowrap; }
+.dt-more { color: #5b685f; font-size: 13px; font-weight: 700; }
+.dt-status { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; white-space: nowrap; }
+.dt-status i { width: 10px; height: 10px; border-radius: 50%; background: #24513d; }
+.dt-status.draft i { background: #fff; border: 2px solid #d46a14; width: 10px; height: 10px; box-sizing: border-box; }
+.dt .c-act { width: 1%; text-align: end; padding-inline-end: 18px; }
+.dt-btn { min-height: 36px; padding: 0 16px; border: 1px solid #c9c0aa; border-radius: 8px; background: #fff; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; color: #20362e; }
+.dt-btn:hover { border-color: #24513d; }
+.dt-btn:focus-visible { outline: 3px solid #d46a14; outline-offset: 2px; }
+.dt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.dt-foot { padding: 12px 22px; border-top: 1px solid #d9d1bf; background: #f3efe3; color: #5b685f; font-size: 14px; }
+@media (max-width: 48em) {
+  .dt th, .dt td { padding: 10px 14px; }
+  .dt .c-title { padding-inline-start: 14px; }
+  .dt .c-act { display: none; }
+  .dt-tcell { gap: 12px; }
+  .dt-foot { padding: 10px 14px; }
+}

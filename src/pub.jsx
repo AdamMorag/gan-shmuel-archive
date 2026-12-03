@@ -11,6 +11,19 @@ import { decadeOf, hay, parseQuery, words } from './search';
 
 const DECADES = [1920, 1930, 1940, 1950, 1960, 1970, 1980];
 
+// Three loose prints at the hero's edge: the first thing a visitor sees is the material itself.
+function PrintStack({ items }) {
+  const rot = [-5, 3, -2], left = [0, 96, 36], top = [0, 46, 112];
+  return (
+    <Box visibleFrom="md" pos="relative" w={400} h={330} style={{ flex: 'none' }} aria-hidden="true">
+      {items.map((it, i) => (
+        <Box key={it.id} pos="absolute" w={220} p={9} bg="#fffdf8" style={{ top: top[i], left: left[i], transform: `rotate(${rot[i]}deg)`, boxShadow: '0 12px 30px rgba(0,0,0,.4)', zIndex: i }}>
+          <Scene item={it} style={{ aspectRatio: '4/3' }} />
+        </Box>))}
+    </Box>
+  );
+}
+
 export function Home() {
   const { items, collections, admin } = useStore();
   const { q: params } = useRoute();
@@ -38,22 +51,26 @@ export function Home() {
       <Box c="white" py={active ? { base: 24, sm: 36 } : { base: 36, sm: 60 }} style={{ position: 'relative', overflow: 'hidden', background: 'linear-gradient(115deg, #173e31 0%, #20513e 64%, #2e6049 100%)' }}>
         <Box aria-hidden="true" style={{ position: 'absolute', left: '48%', right: '-8%', bottom: '-78%', height: 320, border: '1px solid rgba(255,255,255,.07)', borderRadius: '50%', boxShadow: '0 0 0 35px rgba(255,255,255,.03), 0 0 0 70px rgba(255,255,255,.024)', pointerEvents: 'none' }} />
         <Container size="lg" style={{ position: 'relative', zIndex: 1 }}>
-          <Text fw={700} size="sm" c="#f0c79c" mb={6}>הזיכרונות של כולנו, במקום אחד</Text>
-          <Title order={1} fz={{ base: 30, sm: 42 }} c="white">ארכיון גן שמואל</Title>
-          <Text size="lg" c="#e0e9de" mt={6} mb="lg">{visible.length} תצלומים, מסמכים והקלטות מהיסטוריית הקיבוץ{admin ? ' · כולל חומרים פרטיים' : ''}</Text>
-          <form onSubmit={submit}>
-            <Paper p={6} radius="lg" maw={780}>
-              <Group gap={6} wrap="nowrap">
-                <TextInput aria-label="חיפוש" placeholder="מה תרצו למצוא? למשל: פרדס בשנות החמישים" value={text} onChange={(e) => setText(e.currentTarget.value)}
-                  variant="unstyled" size="lg" style={{ flex: 1 }} styles={{ input: { paddingInline: 16, color: '#1e2b22' } }} />
-                <Button type="submit" color="sun.5">חיפוש</Button>
+          <Group justify="space-between" align="center" wrap="nowrap" gap={48}>
+            <Box style={{ flex: 1, minWidth: 0 }}>
+              <Title order={1} fz={{ base: 36, sm: 54 }} c="white" lh={1.1}>ארכיון גן שמואל</Title>
+              <Text size="xl" c="#e0e9de" mt={10} mb="lg" maw={560}>תצלומים, מסמכים והקלטות מההיסטוריה של הקיבוץ. חפשו לפי שם, מקום או שנה.</Text>
+              <form onSubmit={submit}>
+                <Paper p={6} radius="md" maw={720}>
+                  <Group gap={6} wrap="nowrap">
+                    <TextInput aria-label="חיפוש בארכיון" placeholder="למשל: פרדס בשנות החמישים" value={text} onChange={(e) => setText(e.currentTarget.value)}
+                      variant="unstyled" size="lg" style={{ flex: 1 }} styles={{ input: { paddingInline: 16, color: '#1e2b22' } }} />
+                    <Button type="submit" color="sun.5">חיפוש</Button>
+                  </Group>
+                </Paper>
+              </form>
+              <Group gap="xs" mt="md">
+                <Text size="sm" c="#e0e9de">חיפוש מהיר:</Text>
+                {['חדר אוכל', 'קציר', 'ריאיון', 'חנוכה'].map((x) => (<TagLink key={x} dark onClick={() => set({ q: x })}>{x}</TagLink>))}
               </Group>
-            </Paper>
-          </form>
-          <Group gap="xs" mt="md">
-            <Text size="sm" c="#e0e9de">חיפוש מהיר:</Text>
-            {['חדר אוכל', 'קציר', 'ריאיון', 'חנוכה'].map((x) => (
-              <TagLink key={x} dark onClick={() => set({ q: x })}>{x}</TagLink>))}
+              <Text size="sm" c="#c5d4c8" mt="md">{visible.length} פריטים בארכיון{admin ? ', כולל חומרים פרטיים' : ''}</Text>
+            </Box>
+            {!active && <PrintStack items={visible.filter((i) => i.type === 'תצלום').slice(0, 3)} />}
           </Group>
         </Container>
       </Box>
@@ -146,8 +163,10 @@ export function ItemPage({ id }) {
       <BackLink label="חזרה" onClick={() => goBack('/')} />
       <SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl">
         <Stack gap="sm">
-          <Box bg="#2a2a24" style={{ borderRadius: 16, overflow: 'hidden', height: 'min(60vh, 520px)', display: 'grid', placeItems: 'center' }}>
-            <Scene item={item} style={{ width: `min(94%, calc(min(60vh, 520px) * 0.88 * ${n}))`, aspectRatio: item.r, transition: 'transform .25s', transform: `scale(${zoom}) rotate(${rot}deg)` }} />
+          <Box bg="#2c3b34" style={{ borderRadius: 4, padding: '32px 18px', display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
+            <Box className="mount" style={{ width: `min(100%, calc(min(52vh, 440px) * ${n} + 24px))` }}>
+              <Scene item={item} style={{ aspectRatio: item.r, transition: 'transform .25s', transform: `scale(${zoom}) rotate(${rot}deg)` }} />
+            </Box>
           </Box>
           <Group gap="xs" grow>
             <Button variant="default" size="md" onClick={() => setZoom((z) => Math.min(3, z + 0.3))}>הגדלה</Button>
@@ -162,18 +181,19 @@ export function ItemPage({ id }) {
             </Group>)}
         </Stack>
         <Stack gap="md">
-          <Text size="sm" c="dimmed" dir="ltr" ta="end">{code(item)}</Text>
-          <Title order={1} fz={{ base: 26, sm: 32 }}>{item.t}</Title>
-          {item.st !== 'pub' && <Badge color="sun" size="lg" variant="light">טיוטה – לא מוצג לציבור</Badge>}
-          <Stack gap={0} style={{ borderBlock: '1px solid #d9d1bf' }}>
-            {rows.map(([k, v]) => <Group key={k} py={12} wrap="nowrap" align="flex-start"><Text c="dimmed" w={110} style={{ flex: 'none' }}>{k}</Text><Box style={{ flex: 1, minWidth: 0 }}>{typeof v === 'string' ? <Text>{v}</Text> : v}</Box></Group>)}
-          </Stack>
-          {item.ocr && <Paper p="md" bg="#fffdf8" withBorder style={{ borderInlineStartWidth: 4, borderInlineStartColor: '#bd6029' }}><Text size="sm" c="dimmed">הטקסט שבחומר</Text><Text>{item.ocr}</Text></Paper>}
+          <Box className="catalog">
+            <span className="reftab">{code(item)}</span>
+            <Title order={1} fz={{ base: 28, sm: 36 }} lh={1.2}>{item.t}</Title>
+            {item.st !== 'pub' && <Badge color="sun" size="lg" variant="light" mt="xs">טיוטה, לא מוצג לציבור</Badge>}
+            <div className="rule" />
+            {rows.map(([k, v]) => <div className="row" key={k}><Text className="k">{k}</Text><Box style={{ flex: 1, minWidth: 0 }}>{typeof v === 'string' ? <Text>{v}</Text> : v}</Box></div>)}
+            {item.ocr && <Box mt="md" pt="md" style={{ borderTop: '1px solid #e6e0d0' }}><Text size="sm" c="dimmed">הטקסט שבחומר</Text><Text>{item.ocr}</Text></Box>}
+          </Box>
           <Group>
             <Button onClick={() => dl(files.length > 1 ? 'כל הקבצים' : files[0])}>{files.length > 1 ? 'הורדת כל הקבצים' : 'הורדה'}</Button>
             <Button variant="default" onClick={() => { navigator.clipboard?.writeText(window.location.href); notifications.show({ message: 'הקישור הועתק', color: 'brand' }); }}>העתקת קישור</Button>
           </Group>
-          {admin && <Paper withBorder p="md" radius="lg" bg="#fff6e9"><Text size="sm" fw={700} mb={8}>פעולות מנהל</Text><Group><Button color="sun.5" onClick={() => setEditing(true)}>עריכת הפריט</Button><Button variant="default" onClick={() => go(`/admin/collection/${col.id}`)}>לניהול האוסף</Button></Group></Paper>}
+          {admin && <Paper withBorder p="md" radius="md" bg="#f8e6d3"><Text size="sm" fw={700} mb={8}>פעולות מנהל</Text><Group><Button color="sun.5" onClick={() => setEditing(true)}>עריכת הפריט</Button><Button variant="default" onClick={() => go(`/admin/collection/${col.id}`)}>לניהול האוסף</Button></Group></Paper>}
         </Stack>
       </SimpleGrid>
       {editing && <EditItemModal key={item.id} item={item} col={col} onClose={() => setEditing(false)} />}
