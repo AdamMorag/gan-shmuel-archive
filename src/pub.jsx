@@ -191,9 +191,9 @@ export function ItemPage({ id }) {
           </Group>
           {sibs.length > 1 && (
             <Group justify="space-between" mt="xs" wrap="nowrap">
-              <Button variant="subtle" size="md" disabled={!prev} onClick={() => go('/item/' + prev.id)}>› הקודם</Button>
+              <Button variant="subtle" size="md" disabled={!prev} onClick={() => go('/item/' + prev.id)}>→ הקודם</Button>
               <Text size="sm" c="dimmed">{at + 1} מתוך {sibs.length} באוסף</Text>
-              <Button variant="subtle" size="md" disabled={!next} onClick={() => go('/item/' + next.id)}>הבא ‹</Button>
+              <Button variant="subtle" size="md" disabled={!next} onClick={() => go('/item/' + next.id)}>הבא ←</Button>
             </Group>)}
         </Stack>
         <Stack gap="md">

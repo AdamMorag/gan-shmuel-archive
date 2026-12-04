@@ -64,7 +64,7 @@ export function PageHeader({ title, description, actions }) {
 }
 
 // BackLink: used only on focused flows (item page, add item, create collection). Top-level sections are reached from the header.
-export const BackLink = ({ label, onClick }) => <Button variant="subtle" size="md" mb="sm" ms={-12} onClick={onClick}>‹ {label}</Button>;
+export const BackLink = ({ label, onClick }) => <Button variant="subtle" size="md" mb="sm" ms={-12} onClick={onClick}>→ {label}</Button>;
 
 // ---- Pills: only two kinds, so a pill never has an ambiguous look ----
 // ToggleChip: an on/off filter. Off = outlined; on = solid green with a check mark.
@@ -78,4 +78,17 @@ export function ToggleChip({ on, onClick, children }) {
 // TagLink: a label that navigates somewhere. Never "selected"; hover underlines it.
 export function TagLink({ onClick, dark, children }) {
   return <UnstyledButton onClick={onClick} className={'taglink' + (dark ? ' dark' : '')}>{children}</UnstyledButton>;
+}
+
+// Steps: a numbered progress bar. Connectors run from circle to circle (never through them) and are clearly visible.
+export function Steps({ labels, active }) {
+  return (
+    <ol className="steps" aria-label="שלבים">
+      {labels.map((l, i) => (
+        <li key={l} className={i < active ? 'done' : i === active ? 'now' : ''} aria-current={i === active ? 'step' : undefined}>
+          <span className="dot">{i < active ? '✓' : i + 1}</span>
+          <span className="lab">{l}</span>
+        </li>))}
+    </ol>
+  );
 }

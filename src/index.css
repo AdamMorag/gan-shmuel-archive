@@ -93,3 +93,20 @@ table.dt { width: 100%; border-collapse: separate; border-spacing: 0; font-size:
 
 /* Always reserve the scrollbar, so pages of different lengths never shift sideways. */
 html { overflow-y: scroll; }
+
+/* ---------- Steps ---------- */
+.steps { display: flex; list-style: none; margin: 0 0 32px; padding: 0; }
+.steps li { flex: 1; position: relative; text-align: center; min-width: 0; padding: 0 4px; }
+.steps .dot { display: grid; place-items: center; width: 38px; height: 38px; margin: 0 auto; border-radius: 50%; background: #fffdf8; border: 3px solid #8f8a78; color: #5b685f; font-weight: 700; font-size: 17px; position: relative; z-index: 1; }
+.steps .lab { display: block; margin-top: 8px; font-size: 15px; line-height: 1.3; color: #5b685f; }
+/* connector to the previous step (which sits on the right in RTL): starts at this circle's edge, ends at the previous circle's edge */
+.steps li + li::before { content: ""; position: absolute; top: 17px; left: calc(50% + 28px); width: calc(100% - 56px); height: 4px; border-radius: 2px; background: #b4ad98; }
+.steps li.done .dot { background: #24513d; border-color: #24513d; color: #fff; }
+.steps li.now .dot { background: #fff; border-color: #24513d; color: #24513d; box-shadow: 0 0 0 5px rgba(36,81,61,.18); }
+.steps li.now .lab { color: #20362e; font-weight: 700; }
+.steps li.done .lab { color: #20362e; }
+.steps li.done + li::before, .steps li.now::before { background: #24513d; }
+@media (max-width: 48em) { .steps .dot { width: 34px; height: 34px; font-size: 15px; } .steps .lab { font-size: 13px; } .steps li + li::before { top: 15px; left: calc(50% + 24px); width: calc(100% - 48px); } }
+
+/* Modals: don't let the scroll-lock add a margin on the scrollbar side (it shifts the whole RTL page). */
+html body[data-scroll-locked] { margin-right: 0 !important; margin-left: 0 !important; padding-right: 0 !important; padding-left: 0 !important; }
