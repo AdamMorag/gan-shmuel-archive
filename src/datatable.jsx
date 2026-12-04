@@ -17,7 +17,7 @@ function Value({ row, col }) {
 }
 
 // Read-only table. A click on a row opens the item for editing; the checkbox column drives bulk actions.
-export function DataTable({ rows, cols, sort, onSort, sel, setSel, onOpen, mobile }) {
+export function DataTable({ rows, cols, sort, onSort, sel = {}, setSel = () => {}, onOpen, mobile, selectable = true, actionLabel = 'עריכה', hint = 'לחיצה על שורה פותחת אותה לעריכה.' }) {
   const allOn = rows.length > 0 && rows.every((r) => sel[r.id]);
   const someOn = rows.some((r) => sel[r.id]);
   const toggleAll = (on) => setSel(on ? Object.fromEntries(rows.map((r) => [r.id, true])) : {});
@@ -40,7 +40,7 @@ export function DataTable({ rows, cols, sort, onSort, sel, setSel, onOpen, mobil
                   aria-sort={sort.k === c.k ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'}>
                   {c.type === 'title' ? (
                     <div className="dt-tcell">
-                      <Checkbox aria-label="בחירת כל השורות" size="md" checked={allOn} indeterminate={someOn && !allOn} onChange={(e) => toggleAll(e.currentTarget.checked)} />
+                      {selectable && <Checkbox aria-label="בחירת כל השורות" size="md" checked={allOn} indeterminate={someOn && !allOn} onChange={(e) => toggleAll(e.currentTarget.checked)} />}
                       {!mobile && <span className="dt-thumbgap" />}
                       {head(c)}
                     </div>
@@ -57,7 +57,7 @@ export function DataTable({ rows, cols, sort, onSort, sel, setSel, onOpen, mobil
                   {cols.map((c) => c.type === 'title' ? (
                     <td key={c.k} className="c-title">
                       <div className="dt-tcell">
-                        <span onClick={stop}><Checkbox aria-label={`בחירה: ${r.t}`} size="md" checked={on} onChange={(e) => setSel({ ...sel, [r.id]: e.currentTarget.checked })} /></span>
+                        {selectable && <span onClick={stop}><Checkbox aria-label={`בחירה: ${r.t}`} size="md" checked={on} onChange={(e) => setSel({ ...sel, [r.id]: e.currentTarget.checked })} /></span>}
                         {!mobile && <Scene item={r} className="scene dt-thumb" style={{ width: 56, aspectRatio: '4/3', borderRadius: 4, flex: 'none' }} />}
                         <span className="dt-title">{r.t}</span>
                       </div>
@@ -66,13 +66,13 @@ export function DataTable({ rows, cols, sort, onSort, sel, setSel, onOpen, mobil
                     <td key={c.k}><span className={'dt-status ' + r.st}><i aria-hidden="true" />{r.st === 'pub' ? 'מוצג' : 'טיוטה'}</span></td>
                   ) : (
                     <td key={c.k} className={c.type === 'year' || c.type === 'number' ? 'num' : ''}><Value row={r} col={c} /></td>))}
-                  <td className="c-act" onClick={stop}><button type="button" className="dt-btn" onClick={() => onOpen(r)}>עריכה</button></td>
+                  <td className="c-act" onClick={stop}><button type="button" className="dt-btn" onClick={() => onOpen(r)}>{actionLabel}</button></td>
                 </tr>);
             })}
           </tbody>
         </table>
       </div>
-      <div className="dt-foot">{rows.length} פריטים בטבלה. לחיצה על שורה פותחת אותה לעריכה.</div>
+      <div className="dt-foot">{rows.length} פריטים בטבלה. {hint}</div>
     </div>
   );
 }

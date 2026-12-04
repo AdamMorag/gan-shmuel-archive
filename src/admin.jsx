@@ -9,6 +9,7 @@ import { filesOf, fv, TYPES } from './data';
 import { hay, words } from './search';
 import { Scene, ItemCard, Page, PageHeader, ToggleChip } from './ui';
 import { DataTable } from './datatable';
+import { SortFilter, useTableControls } from './tabletools';
 import { useDisclosure } from '@mantine/hooks';
 
 const toast = (message) => notifications.show({ message, color: 'brand' });
@@ -49,8 +50,8 @@ export function AdminCollection({ id }) {
   const mobile = useMobile();
   const [view, setView] = useState(mobile ? 'gal' : 'tab');
   const [status, setStatus] = useState('all'), [query, setQuery] = useState('');
-  const [sort, setSort] = useState({ k: '', dir: 1 }), [filters, setFilters] = useState([]), [fcol, setFcol] = useState('t'), [fval, setFval] = useState('');
-  const [sfOpen, sf] = useDisclosure(false);
+  const tc = useTableControls();
+  const { sort, toggleSort } = tc;
   const [sel, setSel] = useState({}), [edit, setEdit] = useState(null), [fieldsOpen, setFieldsOpen] = useState(false), [bf, setBf] = useState('y'), [bv, setBv] = useState('');
   if (!col) return <Page><Text>האוסף לא נמצא.</Text></Page>;
 
@@ -58,15 +59,8 @@ export function AdminCollection({ id }) {
   const cols = [{ k: 't', label: 'כותרת', type: 'title' }, { k: 'y', label: 'שנה', type: 'year' }, ...col.fields.map((f) => ({ k: f.k, label: f.label + (f.pr ? ' (פנימי)' : ''), type: f.type })), { k: 'st', label: 'מצב', type: 'status' }];
   const counts = { all: all.length, pub: all.filter((i) => i.st === 'pub').length, draft: all.filter((i) => i.st === 'draft').length, check: all.filter((i) => flagsOf(i).length).length };
   let rows = all.filter((i) => (status === 'all' || (status === 'check' ? flagsOf(i).length > 0 : i.st === status)) && words(query).every((w) => hay(i, col.name).includes(w)));
-  filters.forEach((f) => { const q = f.v.toLowerCase(); rows = rows.filter((i) => String(cv(i, f.k)).toLowerCase().includes(q)); });
-  if (sort.k) rows = [...rows].sort((a, b) => {
-    const x = cv(a, sort.k), y = cv(b, sort.k);
-    if (x === '' && y !== '') return 1; if (y === '' && x !== '') return -1;
-    return ((!isNaN(+x) && !isNaN(+y)) ? (+x) - (+y) : String(x).localeCompare(String(y), 'he')) * sort.dir;
-  });
+  rows = tc.apply(rows);
   const selIds = rows.filter((i) => sel[i.id]).map((i) => i.id);
-  const label = (k) => cols.find((c) => c.k === k)?.label;
-  const toggleSort = (k) => setSort((s) => (s.k === k ? { k, dir: -s.dir } : { k, dir: 1 }));
   const exportCsv = () => {
     const lines = [cols.map((c) => c.label), ...rows.map((i) => cols.map((c) => cv(i, c.k)))].map((r) => r.map((x) => '"' + String(x).replace(/"/g, '""') + '"').join(',')).join('\n');
     const a = document.createElement('a');
@@ -78,7 +72,6 @@ export function AdminCollection({ id }) {
     onConfirm: () => { updateMany(selIds, (i) => ({ ...i, st })); setSel({}); toast('✓ בוצע'); },
   });
 
-  const activeCount = filters.length + (sort.k ? 1 : 0);
   return (
     <Page>
       <PageHeader title={col.name} description={`${col.desc}. שדות האוסף: ${col.fields.map((f) => f.label).join(', ')}.`}
@@ -93,28 +86,7 @@ export function AdminCollection({ id }) {
           {[['all', 'הכול'], ['pub', 'מוצגים באתר'], ['draft', 'טיוטות'], ['check', 'דורשים בדיקה']].map(([k, l]) => (
             <ToggleChip key={k} on={status === k} onClick={() => setStatus(k)}>{l} {counts[k]}</ToggleChip>))}
         </Group>
-        <Button variant="subtle" size="md" mt="xs" ms={-12} onClick={sf.toggle} aria-expanded={sfOpen}>{sfOpen ? '▾' : '‹'} מיון וסינון מתקדם{activeCount ? ` (${activeCount})` : ''}</Button>
-        <Collapse in={sfOpen}><Box pt="xs" pb="xs">
-        <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
-          <Group align="flex-end" gap="xs" wrap="nowrap">
-            <Select label="מיון לפי" style={{ flex: 1 }} data={[{ value: '', label: 'ללא מיון' }, ...cols.map((c) => ({ value: c.k, label: c.label }))]} value={sort.k} onChange={(v) => setSort({ k: v, dir: sort.dir })} />
-            <Button variant="default" disabled={!sort.k} onClick={() => setSort((s) => ({ ...s, dir: -s.dir }))}>{sort.dir > 0 ? '↑ עולה' : '↓ יורד'}</Button>
-          </Group>
-          <Group align="flex-end" gap="xs" wrap="wrap">
-            <Select label="סינון לפי עמודה" style={{ flex: '1 1 150px' }} data={cols.map((c) => ({ value: c.k, label: c.label }))} value={fcol} onChange={setFcol} />
-            <TextInput aria-label="ערך לסינון" placeholder="מכיל…" style={{ flex: '1 1 150px' }} value={fval} onChange={(e) => setFval(e.currentTarget.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter' && fval.trim()) { setFilters([...filters, { k: fcol, v: fval.trim() }]); setFval(''); } }} />
-            <Button variant="default" onClick={() => { if (fval.trim()) { setFilters([...filters, { k: fcol, v: fval.trim() }]); setFval(''); } }}>הוספה</Button>
-          </Group>
-        </SimpleGrid>
-        </Box></Collapse>
-        {(filters.length > 0 || sort.k) && (
-          <Group gap="xs" mt="md">
-            {filters.map((f, j) => <Badge key={j} size="lg" variant="light" rightSection={<CloseButton size="xs" aria-label="הסרה" onClick={() => setFilters(filters.filter((_, x) => x !== j))} />}>{label(f.k)} מכיל ״{f.v}״</Badge>)}
-            {sort.k && <Badge size="lg" variant="light" rightSection={<CloseButton size="xs" aria-label="הסרה" onClick={() => setSort({ k: '', dir: 1 })} />}>מיון: {label(sort.k)} {sort.dir > 0 ? '↑' : '↓'}</Badge>}
-            <Button variant="default" size="compact-md" onClick={() => { setFilters([]); setSort({ k: '', dir: 1 }); }}>ניקוי מיון וסינון</Button>
-          </Group>
-        )}
+        <SortFilter cols={cols} sort={tc.sort} setSort={tc.setSort} filters={tc.filters} setFilters={tc.setFilters} />
       </Paper>
 
       {!rows.length ? (

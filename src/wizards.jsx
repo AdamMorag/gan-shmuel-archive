@@ -46,7 +46,8 @@ export function AddItem({ id }) {
   };
 
   return (
-    <Page size="md">
+    <Page>
+      <Box maw={880}>
       <BackLink label={`חזרה לאוסף ״${col.name}״`} onClick={() => go('/admin/collection/' + id)} />
       <Stepper active={step} size="sm" mb="xl" allowNextStepsSelect={false} styles={stepperStyles}>
         <Stepper.Step label="העלאת קבצים" /><Stepper.Step label="קריאה אוטומטית" /><Stepper.Step label="בדיקה ואישור" />
@@ -109,6 +110,7 @@ export function AddItem({ id }) {
           </Stack>
         );
       })()}
+      </Box>
     </Page>
   );
 }
@@ -122,7 +124,8 @@ export function NewCollection() {
     toast('✓ האוסף נוצר'); go('/admin/collection/' + id);
   };
   return (
-    <Page size="md">
+    <Page>
+      <Box maw={880}>
       <BackLink label="חזרה לאוספים" onClick={() => go('/admin')} />
       <Stepper active={step} size="sm" mb="xl" allowNextStepsSelect={false} styles={stepperStyles}><Stepper.Step label="שם ותבנית" /><Stepper.Step label="שדות האוסף" /></Stepper>
       {step === 0 ? (
@@ -151,6 +154,7 @@ export function NewCollection() {
           <Group mt="md"><Button onClick={create}>יצירת האוסף</Button><Button variant="default" onClick={() => setStep(0)}>לשלב הקודם</Button></Group>
         </Stack>
       )}
+      </Box>
     </Page>
   );
 }
