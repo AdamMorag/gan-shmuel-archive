@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
-import { ActionIcon, Badge, Box, Button, Container, Group, Paper, Progress, Radio, SegmentedControl, Select, SimpleGrid, Stack, Stepper, Text, TextInput, Title, UnstyledButton } from '@mantine/core';
+import { ActionIcon, Badge, Box, Button, Container, Group, Paper, Progress, Radio, SegmentedControl, Select, SimpleGrid, Stack, Text, TextInput, Title, UnstyledButton } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { go } from './router';
 import { useStore } from './store';
 import { SAMP, TPL, TYPES, filesOf, fv } from './data';
-import { BackLink, Page, Scene, ToggleChip } from './ui';
+import { BackLink, Page, Scene, Steps, ToggleChip } from './ui';
 
 const toast = (message) => notifications.show({ message, color: 'brand' });
 const STAGES = ['מעלה את הקובץ', 'קורא את הטקסט', 'מזהה תאריך, אנשים ומקומות', 'מציע תוויות ושדות', 'בודק כפילויות'];
-const stepperStyles = { stepLabel: { fontSize: 14, fontWeight: 700 }, step: { flexDirection: 'column', gap: 4 }, stepBody: { margin: 0, textAlign: 'center' }, separator: { marginInline: 4 } };
 
 function Choice({ on, title, text, onClick }) {
   return (
@@ -49,9 +48,7 @@ export function AddItem({ id }) {
     <Page>
       <Box maw={880}>
       <BackLink label={`חזרה לאוסף ״${col.name}״`} onClick={() => go('/admin/collection/' + id)} />
-      <Stepper active={step} size="sm" mb="xl" allowNextStepsSelect={false} styles={stepperStyles}>
-        <Stepper.Step label="העלאת קבצים" /><Stepper.Step label="קריאה אוטומטית" /><Stepper.Step label="בדיקה ואישור" />
-      </Stepper>
+      <Steps active={step} labels={['העלאת קבצים', 'קריאה אוטומטית', 'בדיקה ואישור']} />
       {step === 0 && (
         <Stack gap="lg">
           <Box><Title order={2}>הוספת פריט לאוסף ״{col.name}״</Title>
@@ -106,7 +103,7 @@ export function AddItem({ id }) {
                   <SegmentedControl fullWidth size="md" value={cur.st} onChange={(v) => upd({ st: v })} data={[{ value: 'pub', label: 'לפרסם באתר' }, { value: 'draft', label: 'לשמור כטיוטה' }]} /></Box>
               </Stack>
             </SimpleGrid>
-            <Group><Button onClick={() => next(true)}>{i < fs.length - 1 ? 'שמירה והמשך ›' : 'שמירה וסיום'}</Button><Button variant="default" onClick={() => next(false)}>דילוג על הפריט</Button></Group>
+            <Group><Button onClick={() => next(true)}>{i < fs.length - 1 ? 'שמירה והמשך ←' : 'שמירה וסיום'}</Button><Button variant="default" onClick={() => next(false)}>דילוג על הפריט</Button></Group>
           </Stack>
         );
       })()}
@@ -127,7 +124,7 @@ export function NewCollection() {
     <Page>
       <Box maw={880}>
       <BackLink label="חזרה לאוספים" onClick={() => go('/admin')} />
-      <Stepper active={step} size="sm" mb="xl" allowNextStepsSelect={false} styles={stepperStyles}><Stepper.Step label="שם ותבנית" /><Stepper.Step label="שדות האוסף" /></Stepper>
+      <Steps active={step} labels={['שם ותבנית', 'שדות האוסף']} />
       {step === 0 ? (
         <Stack gap="lg">
           <Box><Title order={2}>איך נקרא לאוסף?</Title><Text c="dimmed" size="lg">למשל: ״תצלומי חגים״ או ״פרוטוקולים״.</Text></Box>

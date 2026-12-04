@@ -29,7 +29,7 @@ export function SortFilter({ cols, sort, setSort, filters, setFilters }) {
   const n = filters.length + (sort.k ? 1 : 0);
   return (
     <>
-      <Button variant="subtle" size="md" mt="xs" ms={-12} onClick={h.toggle} aria-expanded={open}>{open ? '▾' : '‹'} מיון וסינון מתקדם{n ? ` (${n})` : ''}</Button>
+      <Button variant="subtle" size="md" mt="xs" ms={-12} onClick={h.toggle} aria-expanded={open}>{open ? '▾' : '◂'} מיון וסינון מתקדם{n ? ` (${n})` : ''}</Button>
       <Collapse in={open}>
         <Box py="xs">
           <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
