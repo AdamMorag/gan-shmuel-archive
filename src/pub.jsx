@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Badge, Box, Button, Container, Group, Paper, ScrollArea, Select, SimpleGrid, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Badge, Box, Button, Container, Group, Paper, ScrollArea, SegmentedControl, Select, SimpleGrid, Stack, Text, TextInput, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useMediaQuery } from '@mantine/hooks';
 import { go, goBack, useRoute } from './router';
@@ -7,7 +7,9 @@ import { cv, useStore } from './store';
 import { code, filesOf } from './data';
 import { BackLink, CollTile, Hl, ItemCard, Page, PageHeader, Scene, TagLink, ToggleChip } from './ui';
 import { EditItemModal } from './admin';
-import { decadeOf, hay, parseQuery, words } from './search';
+import { DataTable } from './datatable';
+import { SortFilter, useTableControls } from './tabletools';
+import { decadeOf, hay, hiddenKeys, parseQuery, words } from './search';
 
 const DECADES = [1920, 1930, 1940, 1950, 1960, 1970, 1980];
 
@@ -43,12 +45,12 @@ export function Home() {
   const active = !!(q || col || dec || topic || status !== 'all');
   const results = visible.filter((i) =>
     (!col || i.col === col) && (!dec || decadeOf(i.y) === dec) && (!topic || i.labs.includes(topic)) &&
-    (status === 'all' || i.st === status) && words(q).every((w) => hay(i, name(i.col)).includes(w)));
+    (status === 'all' || i.st === status) && words(q).every((w) => hay(i, name(i.col), admin ? [] : hiddenKeys(collections.find((c) => c.id === i.col))).includes(w)));
   const topics = [...new Set(visible.flatMap((i) => i.labs))];
 
   return (
     <>
-      <Box c="white" py={active ? { base: 24, sm: 36 } : { base: 36, sm: 60 }} style={{ position: 'relative', overflow: 'hidden', background: 'linear-gradient(115deg, #173e31 0%, #20513e 64%, #2e6049 100%)' }}>
+      <Box c="white" py={{ base: 36, sm: 60 }} style={{ position: 'relative', overflow: 'hidden', background: 'linear-gradient(115deg, #173e31 0%, #20513e 64%, #2e6049 100%)' }}>
         <Box aria-hidden="true" style={{ position: 'absolute', left: '48%', right: '-8%', bottom: '-78%', height: 320, border: '1px solid rgba(255,255,255,.07)', borderRadius: '50%', boxShadow: '0 0 0 35px rgba(255,255,255,.03), 0 0 0 70px rgba(255,255,255,.024)', pointerEvents: 'none' }} />
         <Container size="lg" style={{ position: 'relative', zIndex: 1 }}>
           <Group justify="space-between" align="center" wrap="nowrap" gap={48}>
@@ -70,7 +72,7 @@ export function Home() {
               </Group>
               <Text size="sm" c="#c5d4c8" mt="md">{visible.length} פריטים בארכיון{admin ? ', כולל חומרים פרטיים' : ''}</Text>
             </Box>
-            {!active && <PrintStack items={visible.filter((i) => i.type === 'תצלום').slice(0, 3)} />}
+            <PrintStack items={visible.filter((i) => i.type === 'תצלום').slice(0, 3)} />
           </Group>
         </Container>
       </Box>
@@ -127,18 +129,32 @@ export function Home() {
 export function CollectionPublic({ id }) {
   const { items, collections, admin } = useStore();
   const col = collections.find((c) => c.id === id);
-  const [dec, setDec] = useState(0);
+  const mobile = useMediaQuery('(max-width: 48em)', false, { getInitialValueInEffect: false });
+  const [view, setView] = useState('gal'), [dec, setDec] = useState(0), [query, setQuery] = useState('');
+  const tc = useTableControls();
   if (!col) return <Page><Text>האוסף לא נמצא.</Text></Page>;
-  const l = items.filter((i) => i.col === id && (admin ? i.st !== 'trash' : i.st === 'pub') && (!dec || decadeOf(i.y) === dec));
+  // Public tables show only public fields; the status column is for managers.
+  const cols = [{ k: 't', label: 'כותרת', type: 'title' }, { k: 'y', label: 'שנה', type: 'year' }, ...col.fields.filter((f) => !f.pr).map((f) => ({ k: f.k, label: f.label, type: f.type }))];
+  const hide = admin ? [] : hiddenKeys(col);
+  let l = items.filter((i) => i.col === id && (admin ? i.st !== 'trash' : i.st === 'pub') && (!dec || decadeOf(i.y) === dec) && words(query).every((w) => hay(i, col.name, hide).includes(w)));
+  l = tc.apply(l);
   return (
     <Page>
-      <PageHeader title={col.name} description={col.desc}
-        actions={<Select aria-label="תקופה" w={220} data={[{ value: '0', label: 'כל התקופות' }, ...DECADES.map((d) => ({ value: String(d), label: `שנות ה־${String(d).slice(2)}` }))]} value={String(dec)} onChange={(v) => setDec(+v)} />} />
-      {l.length ? (
-        <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing={{ base: 'sm', sm: 'lg' }}>
-          {l.map((i) => <ItemCard key={i.id} item={i} admin={admin} colName={col.name} onClick={() => go('/item/' + i.id)} />)}
-        </SimpleGrid>
-      ) : <Text ta="center" c="dimmed" py={60}>אין פריטים להצגה.</Text>}
+      <PageHeader title={col.name} description={col.desc} />
+      <Paper withBorder radius="lg" p="md" mb="lg" bg="#fffdf8">
+        <Group justify="space-between" gap="md">
+          <TextInput aria-label="חיפוש בתוך האוסף" placeholder="חיפוש בתוך האוסף: שם, מקום או שנה" value={query} onChange={(e) => setQuery(e.currentTarget.value)} style={{ flex: '1 1 260px' }} />
+          <Select aria-label="תקופה" w={mobile ? '100%' : 200} data={[{ value: '0', label: 'כל התקופות' }, ...DECADES.map((d) => ({ value: String(d), label: `שנות ה־${String(d).slice(2)}` }))]} value={String(dec)} onChange={(v) => setDec(+v)} />
+          <SegmentedControl size="md" value={view} onChange={setView} data={[{ value: 'gal', label: 'תמונות' }, { value: 'tab', label: 'טבלה' }]} />
+        </Group>
+        <SortFilter cols={cols} sort={tc.sort} setSort={tc.setSort} filters={tc.filters} setFilters={tc.setFilters} />
+      </Paper>
+      {!l.length ? <Text ta="center" c="dimmed" py={60} size="lg">אין פריטים להצגה. נסו לשנות את החיפוש או הסינון.</Text>
+        : view === 'gal' ? (
+          <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing={{ base: 'sm', sm: 'lg' }}>
+            {l.map((i) => <ItemCard key={i.id} item={i} q={query} admin={admin} colName={col.name} onClick={() => go('/item/' + i.id)} />)}
+          </SimpleGrid>
+        ) : <DataTable rows={l} cols={cols} sort={tc.sort} onSort={tc.toggleSort} onOpen={(r) => go('/item/' + r.id)} mobile={mobile} selectable={false} actionLabel="צפייה" hint="לחיצה על שורה פותחת את הפריט." />}
     </Page>
   );
 }

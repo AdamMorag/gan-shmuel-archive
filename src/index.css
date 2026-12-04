@@ -90,3 +90,6 @@ table.dt { width: 100%; border-collapse: separate; border-spacing: 0; font-size:
 }
 /* Keep the table's own scrolling from widening the page (RTL scroll containers leak their width). */
 .dt-wrap { contain: paint; max-width: 100%; }
+
+/* Always reserve the scrollbar, so pages of different lengths never shift sideways. */
+html { overflow-y: scroll; }
